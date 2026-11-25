@@ -14,6 +14,8 @@ Implements:
 
 from __future__ import annotations
 
+from .sparse_pairs import SparsePairCounter, active_gram_matrix, advance_and_rank
+
 import math
 from collections.abc import Callable
 from numbers import Real
@@ -105,7 +107,7 @@ class GlobalDynamicHopfieldBank(nn.Module):
         self.register_buffer("starvation_streak", torch.zeros(n, dtype=torch.long))
         self.register_buffer("last_dispersion", torch.zeros(n))
         self.register_buffer("age_epochs", torch.zeros(n, dtype=torch.long))
-        self.register_buffer("coal_persistence", torch.zeros(n, n, dtype=torch.long))
+        self.coal_persistence = SparsePairCounter()
         self.register_buffer("has_smoothed_history", torch.zeros(n, dtype=torch.bool))
 
         self.center_initialized = False
@@ -119,6 +121,19 @@ class GlobalDynamicHopfieldBank(nn.Module):
         self.completed_lifetimes: list[int] = []
         self.recent_spawned_slots: set[int] = set()
         self.spawned_subsequently_removed = 0
+
+    def get_extra_state(self):
+        return {"coal_persistence": self.coal_persistence.state()}
+
+    def set_extra_state(self, state) -> None:
+        self.coal_persistence.load_state(state["coal_persistence"])
+
+    def _load_from_state_dict(self, state_dict, prefix, *args, **kwargs):
+        legacy = state_dict.pop(prefix + "coal_persistence", None)
+        if legacy is not None and (prefix + "_extra_state") not in state_dict:
+            self.coal_persistence.load_dense(legacy)
+            state_dict[prefix + "_extra_state"] = self.get_extra_state()
+        super()._load_from_state_dict(state_dict, prefix, *args, **kwargs)
 
     @property
     def active(self) -> torch.Tensor:
@@ -751,42 +766,31 @@ class GlobalDynamicHopfieldBank(nn.Module):
         self.total_pruned_low_mass += pruned_low_mass
         self.total_pruned_diffuse += pruned_diffuse
 
-        # Steps 6 & 7: Active Gram matrix & persistent redundancy coalescence (Sec. 6.4).
-        _, gram = masked_gram_matrix(
+        # Steps 6 & 7: active-slot Gram matrix and persistent redundancy coalescence (Sec. 6.4).
+        # Work is O(k^2) in the active count k, not O(N^2) in capacity. Persistence is a sparse
+        # table of pairs above tau_coal. A merge changes only pairs touching the merged slots,
+        # and those are reset, so the ready pairs are ranked once and walked in order.
+        act_idx, gram = active_gram_matrix(
             self.values, self.center, self.mask, normalization_epsilon=self.cfg.eps_norm
         )
-        gram_before_stats = gram_off_diagonal_stats(gram, self.mask)
+        gram_mask = torch.ones(gram.shape[0], dtype=torch.bool, device=gram.device)
+        gram_before_stats = gram_off_diagonal_stats(gram, gram_mask)
 
         if not self._is_fixed and self.active_count > self.cfg.min_active_memories:
-            active_pair_mask = self.mask.unsqueeze(1) & self.mask.unsqueeze(0)
-            upper_tri = torch.triu(
-                torch.ones(self.max_memories, self.max_memories, dtype=torch.bool, device=gram.device),
-                diagonal=1,
+            ready_pairs, coalesce_candidates_count = advance_and_rank(
+                act_idx,
+                gram,
+                self.cfg.tau_coal,
+                self.coal_persistence,
+                self.cfg.coalescence_patience,
+                self.max_memories,
             )
-            candidate_pairs = (gram > self.cfg.tau_coal) & active_pair_mask & upper_tri
-            coalesce_candidates_count = int(candidate_pairs.sum().item())
-
-            self.coal_persistence = torch.where(
-                candidate_pairs,
-                self.coal_persistence + 1,
-                torch.zeros_like(self.coal_persistence),
-            )
-
-            while self.active_count > self.cfg.min_active_memories:
-                ready_pairs = (
-                    (self.coal_persistence >= self.cfg.coalescence_patience)
-                    & (gram > self.cfg.tau_coal)
-                    & self.mask.unsqueeze(1)
-                    & self.mask.unsqueeze(0)
-                    & upper_tri
-                )
-                if not ready_pairs.any():
+            touched: set[int] = set()
+            for j_slot, k_slot in ready_pairs:
+                if self.active_count <= self.cfg.min_active_memories:
                     break
-                masked_scores = gram.masked_fill(~ready_pairs, float("-inf"))
-                flat_best = int(masked_scores.argmax().item())
-                j_slot = flat_best // self.max_memories
-                k_slot = flat_best % self.max_memories
-
+                if j_slot in touched or k_slot in touched:
+                    continue
                 n_j = float(self.smoothed_mass_first_order[j_slot].item())
                 n_k = float(self.smoothed_mass_first_order[k_slot].item())
                 denom_w = n_j + n_k
@@ -828,14 +832,14 @@ class GlobalDynamicHopfieldBank(nn.Module):
                 coalesced_count += 1
                 self.total_coalesced += 1
                 self.version += 1
+                self.coal_persistence.drop(k_slot)
+                touched.update((j_slot, k_slot))
 
-                # Recompute active Gram matrix before selecting the next pair (Sec. 6.4.4).
-                _, gram = masked_gram_matrix(
-                    self.values,
-                    self.center,
-                    self.mask,
-                    normalization_epsilon=self.cfg.eps_norm,
+            if coalesced_count > 0:
+                act_idx, gram = active_gram_matrix(
+                    self.values, self.center, self.mask, normalization_epsilon=self.cfg.eps_norm
                 )
+                gram_mask = torch.ones(gram.shape[0], dtype=torch.bool, device=gram.device)
 
         # Step 8: Refresh responsibility statistics if any merges occurred (Sec. 6.4.4 & 7.3).
         if coalesced_count > 0:
