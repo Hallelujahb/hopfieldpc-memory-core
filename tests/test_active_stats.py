@@ -99,7 +99,14 @@ def test_accumulate_matches_old_implementation(n, k, chunk):
     feats = torch.randn(50, 8, generator=g)
     new = bank._accumulate_epoch_statistics(feats)
     old = old_accumulate(bank, feats)
-    assert set(new) == set(old)
+    assert set(new) == set(old) | {"row_of"}
+    act = bank.mask.nonzero().flatten()
+    assert torch.equal(new["row_of"][act], torch.arange(act.numel()))
+    assert bool((new["row_of"][~bank.mask] == -1).all())
+    assert new["sum_rzz64"].shape == (act.numel(), bank.dim, bank.dim)
+    assert torch.allclose(new["sum_rzz64"], old["sum_rzz64"][act], **TOL)
     for key in old:
+        if key in ("sum_rzz64", "row_of"):
+            continue
         assert new[key].shape == old[key].shape and new[key].dtype == old[key].dtype, key
         assert torch.allclose(new[key], old[key], **TOL), key

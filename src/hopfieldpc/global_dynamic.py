@@ -630,12 +630,12 @@ class GlobalDynamicHopfieldBank(nn.Module):
         n_mass = torch.zeros(n_slots, dtype=f64, device=device)
         s_mass = torch.zeros(n_slots, dtype=f64, device=device)
         sum_rz = torch.zeros(n_slots, d, dtype=f64, device=device)
-        sum_rzz = torch.zeros(n_slots, d, d, dtype=f64, device=device)
         dispersion = torch.zeros(n_slots, dtype=dtype, device=device)
         n_mass[act_idx] = n_a
         s_mass[act_idx] = s_a
         sum_rz[act_idx] = rz_a
-        sum_rzz[act_idx] = rzz_a
+        row_of = torch.full((n_slots,), -1, dtype=torch.long, device=device)
+        row_of[act_idx] = torch.arange(k, device=device)
         dispersion[act_idx] = disp_a
 
         return {
@@ -643,7 +643,8 @@ class GlobalDynamicHopfieldBank(nn.Module):
             "s_mass": s_mass.to(dtype),
             "n_mass64": n_mass,
             "sum_rz64": sum_rz,
-            "sum_rzz64": sum_rzz,
+            "sum_rzz64": rzz_a,  # compact [k, d, d]; row for slot s is row_of[s]
+            "row_of": row_of,
             "dispersion": dispersion,
         }
     @torch.no_grad()
@@ -883,6 +884,7 @@ class GlobalDynamicHopfieldBank(nn.Module):
             n_mass64 = stats["n_mass64"]
             sum_rz64 = stats["sum_rz64"]
             sum_rzz64 = stats["sum_rzz64"]
+            row_of = stats["row_of"]
 
             for slot in surviving:
                 free_slots = (~self.mask).nonzero().flatten()
@@ -895,9 +897,12 @@ class GlobalDynamicHopfieldBank(nn.Module):
                 n_j64 = float(n_mass64[slot].item())
                 if n_j64 <= self.cfg.eps_stab:
                     continue
+                row = int(row_of[slot].item())
+                if row < 0:
+                    continue
 
                 mean_j64 = sum_rz64[slot] / n_j64
-                cov_j64 = sum_rzz64[slot] / n_j64 - torch.outer(mean_j64, mean_j64)
+                cov_j64 = sum_rzz64[row] / n_j64 - torch.outer(mean_j64, mean_j64)
                 mean_j = mean_j64.to(self.values.dtype)
                 cov_j = cov_j64.to(self.values.dtype)
 
