@@ -14,7 +14,12 @@ Implements:
 
 from __future__ import annotations
 
-from .sparse_pairs import SparsePairCounter, active_gram_matrix, advance_and_rank
+from .sparse_pairs import (
+    SparsePairCounter,
+    active_global_responsibilities,
+    active_gram_matrix,
+    advance_and_rank,
+)
 
 import math
 from collections.abc import Callable
@@ -42,7 +47,6 @@ from .functional import (
     kmeans_prototypes,
     masked_centered_retrieve,
     masked_global_responsibilities,
-    masked_gram_matrix,
     online_similarity_penalty_step,
     weighted_spectral_fission,
 )
@@ -401,6 +405,28 @@ class GlobalDynamicHopfieldBank(nn.Module):
             normalization_epsilon=self.cfg.eps_norm,
         )
 
+
+    @torch.no_grad()
+    def compute_responsibilities_compact(
+        self,
+        embeddings: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Compute global write responsibilities r_ij over all active slots (Sec. 5.2)."""
+
+        if not self.ready:
+            raise ValueError("Memory bank is not initialized and ready.")
+        z = embeddings.detach().to(self.values.device, dtype=self.values.dtype)
+        _, beta_write = self.resolve_betas()
+        return active_global_responsibilities(
+            z,
+            self.values,
+            self.center,
+            self.mask,
+            beta_write=beta_write,
+            normalization_epsilon=self.cfg.eps_norm,
+        )
+
+
     @torch.no_grad()
     def step_observation(
         self,
@@ -558,50 +584,59 @@ class GlobalDynamicHopfieldBank(nn.Module):
         self,
         features: torch.Tensor,
     ) -> dict[str, torch.Tensor]:
-        """Chunked Sec. 7.2 float64 accumulation of N_j, S_j, moments, and dispersion."""
+        """Chunked Sec. 7.2 float64 accumulation of N_j, S_j, moments, and dispersion.
+
+        Accumulates over the k active slots only, then scatters into N-slot outputs.
+        """
 
         n_slots = self.max_memories
         d = self.dim
         device = self.values.device
         dtype = self.values.dtype
+        f64 = torch.float64
 
-        n_mass = torch.zeros(n_slots, dtype=torch.float64, device=device)
-        s_mass = torch.zeros(n_slots, dtype=torch.float64, device=device)
-        sum_rz = torch.zeros(n_slots, d, dtype=torch.float64, device=device)
-        sum_rzz = torch.zeros(n_slots, d, d, dtype=torch.float64, device=device)
-        sum_rd = torch.zeros(n_slots, dtype=torch.float64, device=device)
-        sum_rd2 = torch.zeros(n_slots, dtype=torch.float64, device=device)
+        act_idx = self.mask.nonzero().flatten()
+        k = act_idx.numel()
+        n_a = torch.zeros(k, dtype=f64, device=device)
+        s_a = torch.zeros(k, dtype=f64, device=device)
+        rz_a = torch.zeros(k, d, dtype=f64, device=device)
+        rzz_a = torch.zeros(k, d, d, dtype=f64, device=device)
+        rd_a = torch.zeros(k, dtype=f64, device=device)
+        rd2_a = torch.zeros(k, dtype=f64, device=device)
 
-        active = self.mask
         chunk = self.cfg.stat_chunk_size
         total = features.shape[0]
 
         for start in range(0, total, chunk):
             zb = features[start : start + chunk].detach().to(device=device, dtype=dtype)
-            rb, sim = self.compute_responsibilities(zb)
-            rb64 = rb.to(torch.float64)
-            zb64 = zb.to(torch.float64)
-            sim64 = sim.to(torch.float64)
-            n_mass += rb64.sum(dim=0)
-            s_mass += rb64.pow(2).sum(dim=0)
-            sum_rz += rb64.T @ zb64
-            act_idx = active.nonzero().flatten()
-            if act_idx.numel() > 0:
-                rb_act = rb64[:, act_idx]
-                sum_rzz[act_idx] += torch.einsum("bi,bj,bk->ijk", rb_act, zb64, zb64)
+            _, rb, sim = self.compute_responsibilities_compact(zb)
+            rb64 = rb.to(f64)
+            zb64 = zb.to(f64)
+            sim64 = sim.to(f64)
+            n_a += rb64.sum(dim=0)
+            s_a += rb64.pow(2).sum(dim=0)
+            rz_a += rb64.T @ zb64
+            rzz_a += torch.einsum("bi,bj,bk->ijk", rb64, zb64, zb64)
             dist = (1.0 - sim64).clamp(0.0, 2.0)
-            sum_rd += (rb64 * dist).sum(dim=0)
-            sum_rd2 += (rb64 * dist.pow(2)).sum(dim=0)
+            rd_a += (rb64 * dist).sum(dim=0)
+            rd2_a += (rb64 * dist.pow(2)).sum(dim=0)
 
-        denom = n_mass.clamp_min(self.cfg.eps_stab)
-        mu_d = sum_rd / denom
-        var_d = (sum_rd2 / denom - mu_d.pow(2)).clamp_min(0.0)
-        dispersion = torch.sqrt(var_d + self.cfg.eps_stab).to(dtype)
-        dispersion = torch.where(
-            active & (n_mass > self.cfg.eps_stab),
-            dispersion,
-            torch.zeros_like(dispersion),
-        )
+        denom = n_a.clamp_min(self.cfg.eps_stab)
+        mu_d = rd_a / denom
+        var_d = (rd2_a / denom - mu_d.pow(2)).clamp_min(0.0)
+        disp_a = torch.sqrt(var_d + self.cfg.eps_stab).to(dtype)
+        disp_a = torch.where(n_a > self.cfg.eps_stab, disp_a, torch.zeros_like(disp_a))
+
+        n_mass = torch.zeros(n_slots, dtype=f64, device=device)
+        s_mass = torch.zeros(n_slots, dtype=f64, device=device)
+        sum_rz = torch.zeros(n_slots, d, dtype=f64, device=device)
+        sum_rzz = torch.zeros(n_slots, d, d, dtype=f64, device=device)
+        dispersion = torch.zeros(n_slots, dtype=dtype, device=device)
+        n_mass[act_idx] = n_a
+        s_mass[act_idx] = s_a
+        sum_rz[act_idx] = rz_a
+        sum_rzz[act_idx] = rzz_a
+        dispersion[act_idx] = disp_a
 
         return {
             "n_mass": n_mass.to(dtype),
@@ -611,7 +646,6 @@ class GlobalDynamicHopfieldBank(nn.Module):
             "sum_rzz64": sum_rzz,
             "dispersion": dispersion,
         }
-
     @torch.no_grad()
     def adapt_structure(
         self,
@@ -919,10 +953,11 @@ class GlobalDynamicHopfieldBank(nn.Module):
                 )
 
         # Final Gram geometry and Section 9 diagnostics.
-        _, gram_after = masked_gram_matrix(
+        _, gram_after = active_gram_matrix(
             self.values, self.center, self.mask, normalization_epsilon=self.cfg.eps_norm
         )
-        gram_after_stats = gram_off_diagonal_stats(gram_after, self.mask)
+        gram_after_mask = torch.ones(gram_after.shape[0], dtype=torch.bool, device=gram_after.device)
+        gram_after_stats = gram_off_diagonal_stats(gram_after, gram_after_mask)
         support_summary = support_diagnostics_summary(
             self.smoothed_mass_first_order,
             self.effective_support,

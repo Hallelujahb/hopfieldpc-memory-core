@@ -10,6 +10,8 @@ from __future__ import annotations
 import torch
 import torch.nn.functional as F
 
+from .functional import validate_beta, validate_normalization_epsilon
+
 
 @torch.no_grad()
 def active_gram_matrix(values, center, mask, *, normalization_epsilon=1e-8):
@@ -99,3 +101,31 @@ def advance_and_rank(idx, gram, tau, counter, patience, max_slots):
         if counter.get((j, k)) >= patience
     )
     return [(j, k) for _, _, j, k in ranked], len(js)
+
+
+@torch.no_grad()
+def active_global_responsibilities(
+    query, values, center, mask, *, beta_write=5.0, normalization_epsilon=1e-8
+):
+    """Global write responsibilities over active slots only.
+
+    Returns (idx, responsibilities [B, k], similarities [B, k]). Equal to the
+    active columns of masked_global_responsibilities, without the [B, N] work.
+    """
+    beta = validate_beta(beta_write)
+    eps = validate_normalization_epsilon(normalization_epsilon)
+    if mask.ndim != 1 or mask.shape[0] != values.shape[0]:
+        raise ValueError("mask must have shape [num_memories].")
+    idx = mask.bool().nonzero().flatten()
+    if idx.numel() == 0:
+        raise ValueError("At least one prototype must be active.")
+    q_centered = query - center
+    m_centered = values[idx] - center
+    if not torch.isfinite(q_centered).all() or not torch.isfinite(m_centered).all():
+        raise FloatingPointError("Nonfinite centered query or active memory.")
+    q_norm = F.normalize(q_centered, dim=-1, eps=eps)
+    m_norm = F.normalize(m_centered, dim=-1, eps=eps)
+    sims = q_norm @ m_norm.T
+    logits = beta * sims
+    logits = logits - logits.amax(dim=-1, keepdim=True)
+    return idx, torch.softmax(logits, dim=-1), sims
