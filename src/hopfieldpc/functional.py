@@ -23,21 +23,68 @@ import torch.nn.functional as F
 from .api import validate_beta, validate_query_memory
 
 
-def _normalize_for_scores(
-    query: torch.Tensor,
+def _working_dtype(dtype: torch.dtype) -> torch.dtype:
+    """Half-precision inputs are computed in float32 and cast back afterwards."""
+
+    return torch.float32 if dtype in (torch.float16, torch.bfloat16) else dtype
+
+
+def _prepare_memory(
     memory: torch.Tensor,
     *,
-    eps: float = 1e-8,
+    working_dtype: torch.dtype,
+    normalize: bool,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Normalize query and memory only for similarity scoring.
+    """Do the per-memory work that does not depend on the query.
 
-    The retrieved vector is still computed from the original memory vectors.
-    This keeps normalization from changing the memory values themselves.
+    Returns ``(memory_work, memory_scores)``: the memory in the working dtype
+    (used to form the retrieved vector) and the matrix used for scoring, which
+    is the L2-normalized memory when ``normalize`` is True. ``multi_step_retrieve``
+    calls this once instead of once per update, because the memory is constant
+    across updates and this is an O(num_memories * dim) pass.
     """
 
-    query_norm = F.normalize(query, p=2, dim=-1, eps=eps)
-    memory_norm = F.normalize(memory, p=2, dim=-1, eps=eps)
-    return query_norm, memory_norm
+    memory_work = memory.to(dtype=working_dtype)
+    if normalize:
+        memory_scores = F.normalize(memory_work, p=2, dim=-1, eps=1e-8)
+    else:
+        memory_scores = memory_work
+    return memory_work, memory_scores
+
+
+def _retrieve_step(
+    query: torch.Tensor,
+    memory_work: torch.Tensor,
+    memory_scores: torch.Tensor,
+    *,
+    beta: float,
+    normalize: bool,
+    working_dtype: torch.dtype,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """One retrieval update against an already prepared memory."""
+
+    input_dtype = query.dtype
+    query_work = query.to(dtype=working_dtype)
+    query_scores = (
+        F.normalize(query_work, p=2, dim=-1, eps=1e-8) if normalize else query_work
+    )
+
+    # Three elementwise passes (shift, scale, softmax) over a [batch, num_memories]
+    # matrix dominate the cost once num_memories is large, so the shift and the
+    # scale are done in place on the fresh matmul output instead of allocating a
+    # new matrix for each. The shift is detached: softmax is invariant to it, so
+    # it carries no gradient, and detaching lets the in-place subtraction run
+    # without autograd saving the matrix. Centering before beta scaling keeps
+    # the scores <= 0 so a large beta cannot overflow to +inf.
+    scores = torch.matmul(query_scores, memory_scores.transpose(0, 1))
+    scores = scores.sub_(scores.amax(dim=-1, keepdim=True).detach()).mul_(beta)
+    weights_work = torch.softmax(scores, dim=-1)
+    retrieved_work = torch.matmul(weights_work, memory_work)
+
+    return (
+        retrieved_work.to(dtype=input_dtype),
+        weights_work.to(dtype=input_dtype),
+    )
 
 
 def hopfield_retrieve(
@@ -78,32 +125,17 @@ def hopfield_retrieve(
 
     validate_query_memory(query=query, memory=memory)
 
-    input_dtype = query.dtype
-    working_dtype = (
-        torch.float32
-        if input_dtype in (torch.float16, torch.bfloat16)
-        else input_dtype
+    working_dtype = _working_dtype(query.dtype)
+    memory_work, memory_scores = _prepare_memory(
+        memory, working_dtype=working_dtype, normalize=normalize
     )
-    query_work = query.to(dtype=working_dtype)
-    memory_work = memory.to(dtype=working_dtype)
-
-    if normalize:
-        query_for_scores, memory_for_scores = _normalize_for_scores(
-            query_work, memory_work
-        )
-    else:
-        query_for_scores, memory_for_scores = query_work, memory_work
-
-    similarities = torch.matmul(query_for_scores, memory_for_scores.transpose(0, 1))
-    # Center before beta scaling to prevent positive overflow without changing softmax.
-    similarities = similarities - similarities.amax(dim=-1, keepdim=True)
-    scores = beta * similarities
-    weights_work = torch.softmax(scores, dim=-1)
-    retrieved_work = torch.matmul(weights_work, memory_work)
-
-    return (
-        retrieved_work.to(dtype=input_dtype),
-        weights_work.to(dtype=input_dtype),
+    return _retrieve_step(
+        query,
+        memory_work,
+        memory_scores,
+        beta=beta,
+        normalize=normalize,
+        working_dtype=working_dtype,
     )
 
 
@@ -172,16 +204,27 @@ def multi_step_retrieve(
     if isinstance(num_updates, bool) or not isinstance(num_updates, int) or num_updates <= 0:
         raise ValueError(f"num_updates must be a positive integer, got {num_updates!r}.")
 
+    beta = validate_beta(beta)
+    validate_query_memory(query=query, memory=memory)
+
+    # The memory does not change between updates, so cast/normalize it once.
+    working_dtype = _working_dtype(query.dtype)
+    memory_work, memory_scores = _prepare_memory(
+        memory, working_dtype=working_dtype, normalize=normalize
+    )
+
     state = query
     states: list[torch.Tensor] | None = [query] if return_states else None
     weights: torch.Tensor | None = None
 
     for _ in range(num_updates):
-        state, weights = hopfield_retrieve(
-            query=state,
-            memory=memory,
+        state, weights = _retrieve_step(
+            state,
+            memory_work,
+            memory_scores,
             beta=beta,
             normalize=normalize,
+            working_dtype=working_dtype,
         )
         if states is not None:
             states.append(state)

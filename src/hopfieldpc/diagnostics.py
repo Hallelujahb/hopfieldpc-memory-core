@@ -52,16 +52,19 @@ def attention_entropy(
     entropy = -(entropy_weights * safe_weights.log()).sum(dim=-1)
 
     if normalize:
-        num_memories = weights.shape[-1]
-        if num_memories == 1:
-            return torch.zeros_like(entropy)
-        entropy = entropy / torch.log(
-            torch.tensor(
-                float(num_memories), device=weights.device, dtype=entropy.dtype
-            )
-        )
+        return _normalize_entropy(entropy, weights.shape[-1])
 
     return entropy
+
+
+def _normalize_entropy(entropy: torch.Tensor, num_memories: int) -> torch.Tensor:
+    """Divide entropy by log(num_memories), so uniform weights give 1."""
+
+    if num_memories == 1:
+        return torch.zeros_like(entropy)
+    return entropy / torch.log(
+        torch.tensor(float(num_memories), device=entropy.device, dtype=entropy.dtype)
+    )
 
 
 def topk_mass(weights: torch.Tensor, *, k: int = 1) -> torch.Tensor:
@@ -130,8 +133,13 @@ def selected_memory_distance(
     weights: torch.Tensor,
     *,
     p: float = 2.0,
+    top_indices: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """Distance from retrieved vector to the highest-weight memory vector."""
+    """Distance from retrieved vector to the highest-weight memory vector.
+
+    ``top_indices`` may carry ``argmax_memory_index(weights)`` when the caller
+    already has it, which saves another pass over the weights.
+    """
 
     _validate_weights(weights)
 
@@ -151,7 +159,8 @@ def selected_memory_distance(
             f"{retrieved.shape[-1]} and {memory.shape[-1]}."
         )
 
-    top_indices = argmax_memory_index(weights)
+    if top_indices is None:
+        top_indices = argmax_memory_index(weights)
     selected = memory[top_indices]
     return retrieval_distance(retrieved, selected, p=p)
 
@@ -211,14 +220,26 @@ def build_retrieval_diagnostics(
 ) -> dict[str, Any]:
     """Build standard Hopfield retrieval diagnostics."""
 
+    _validate_weights(weights)
+    if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k <= 0:
+        raise ValueError(f"k must be a positive integer, got {top_k!r}.")
+
+    # Each of these is a full pass over [batch, num_memories], which is the
+    # expensive part once num_memories is large, so every quantity is computed
+    # once and shared: one entropy (the normalized one is a rescaling of it),
+    # one top-k (its first column is the max weight and the top-1 mass), and
+    # one argmax (reused for the selected-memory distance).
     entropy = attention_entropy(weights)
-    norm_entropy = attention_entropy(weights, normalize=True)
-    top1 = topk_mass(weights, k=1)
-    topk = topk_mass(weights, k=top_k)
-    max_weight = max_attention_weight(weights)
+    norm_entropy = _normalize_entropy(entropy, weights.shape[-1])
+    top_values = torch.topk(weights, k=min(top_k, weights.shape[-1]), dim=-1).values
+    top1 = top_values[:, :1].sum(dim=-1)
+    topk = top_values.sum(dim=-1)
+    max_weight = top_values[:, 0]
     argmax_index = argmax_memory_index(weights)
     query_distance = retrieval_distance(retrieved, query)
-    selected_distance = selected_memory_distance(retrieved, memory, weights)
+    selected_distance = selected_memory_distance(
+        retrieved, memory, weights, top_indices=argmax_index
+    )
 
     diagnostics: dict[str, Any] = {
         "beta": beta,

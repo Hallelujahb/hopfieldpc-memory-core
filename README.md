@@ -154,6 +154,24 @@ Hopfield layer, so the gain comes from the memory design rather than from soft r
 
 Timings only compare within one run; on CPU, peak memory is an activation upper bound.
 
+## Retrieval cost at scale
+
+Retrieval scores a query batch against every stored memory, so one update costs
+O(batch x num_memories x dim) time and allocates a `[batch, num_memories]` score
+matrix. The memory bank itself is small (`num_memories x dim` floats); the score matrix
+and the elementwise passes over it are what grow. To measure this on your machine:
+
+```bash
+python -m benchmarks.retrieval_scaling            # default sizes 80 ... 100000
+python -m benchmarks.retrieval_scaling --sizes 1000 50000 --dim 512 --steps 3
+```
+
+Example (1 CPU thread, batch 64, dim 128, beta 10): about 0.1 ms per update at 80
+memories (the MNIST setting), 6 ms at 10,000, and 70 ms at 100,000. Diagnostics are on by
+default and add a comparable amount at large sizes, so pass `return_diagnostics=False`
+to `HopfieldMemory` when only the retrieved vectors are needed. `multi_step_retrieve`
+prepares the memory (dtype cast, optional normalization) once per call, not once per update.
+
 ## Next Planned Tasks
 
 ```text
