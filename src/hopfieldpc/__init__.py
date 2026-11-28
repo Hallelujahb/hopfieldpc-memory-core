@@ -104,7 +104,10 @@ from .updates import (
     kalman_momentum_step,
 )
 
+from .functional import calibrate_novelty_gate
+
 __all__ = [
+    "calibrate_novelty_gate",
     "BankSnapshot",
     "BasePrototypeUpdater",
     "CachedOccupancyBank",

@@ -53,6 +53,8 @@ def hopfield_retrieve(
     *,
     beta: float = 1.0,
     normalize: bool = False,
+    key_query: torch.Tensor | None = None,
+    key_memory: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Run one-step modern Hopfield retrieval.
 
@@ -68,6 +70,12 @@ def hopfield_retrieve(
         normalize:
             If True, query and memory are L2-normalized for similarity scoring.
             The retrieved vector is still computed from the original memory.
+        key_query, key_memory:
+            Optional [batch, key_dim] / [num_memories, key_dim] tensors (both or neither).
+            If given, similarities are scored between key_query and key_memory
+            instead of query and memory; the output is still weights @ memory.
+            Separates where to look (keys, e.g. the raw input) from what to read
+            (values, e.g. latent codes).
 
     Returns:
         retrieved:
@@ -85,6 +93,21 @@ def hopfield_retrieve(
 
     validate_query_memory(query=query, memory=memory)
 
+    if (key_query is None) != (key_memory is None):
+        raise ValueError("key_query and key_memory must be given together.")
+    if key_query is not None and key_memory is not None:
+        if (
+            key_query.ndim != 2
+            or key_memory.ndim != 2
+            or key_query.shape[0] != query.shape[0]
+            or key_memory.shape[0] != memory.shape[0]
+            or key_query.shape[1] != key_memory.shape[1]
+        ):
+            raise ValueError(
+                "key_query must be [batch, key_dim] and key_memory [num_memories, key_dim]; "
+                f"got {tuple(key_query.shape)} and {tuple(key_memory.shape)}."
+            )
+
     input_dtype = query.dtype
     working_dtype = (
         torch.float32
@@ -94,12 +117,15 @@ def hopfield_retrieve(
     query_work = query.to(dtype=working_dtype)
     memory_work = memory.to(dtype=working_dtype)
 
+    score_query = query_work if key_query is None else key_query.to(dtype=working_dtype)
+    score_memory = memory_work if key_memory is None else key_memory.to(dtype=working_dtype)
+
     if normalize:
         query_for_scores, memory_for_scores = _normalize_for_scores(
-            query_work, memory_work
+            score_query, score_memory
         )
     else:
-        query_for_scores, memory_for_scores = query_work, memory_work
+        query_for_scores, memory_for_scores = score_query, score_memory
 
     similarities = torch.matmul(query_for_scores, memory_for_scores.transpose(0, 1))
     # Center before beta scaling to prevent positive overflow without changing softmax.
@@ -122,6 +148,10 @@ def multi_step_retrieve(
     beta: float = ...,
     num_updates: int = ...,
     normalize: bool = ...,
+    key_query: torch.Tensor | None = ...,
+    key_memory: torch.Tensor | None = ...,
+    gate_center: float | None = ...,
+    gate_scale: float = ...,
     return_states: Literal[False] = ...,
 ) -> tuple[torch.Tensor, torch.Tensor]: ...
 
@@ -134,6 +164,10 @@ def multi_step_retrieve(
     beta: float = ...,
     num_updates: int = ...,
     normalize: bool = ...,
+    key_query: torch.Tensor | None = ...,
+    key_memory: torch.Tensor | None = ...,
+    gate_center: float | None = ...,
+    gate_scale: float = ...,
     return_states: Literal[True],
 ) -> tuple[torch.Tensor, torch.Tensor, list[torch.Tensor]]: ...
 
@@ -145,6 +179,10 @@ def multi_step_retrieve(
     beta: float = 1.0,
     num_updates: int = 1,
     normalize: bool = False,
+    key_query: torch.Tensor | None = None,
+    key_memory: torch.Tensor | None = None,
+    gate_center: float | None = None,
+    gate_scale: float = 1.0,
     return_states: bool = False,
 ) -> (
     tuple[torch.Tensor, torch.Tensor]
@@ -164,6 +202,14 @@ def multi_step_retrieve(
             reproduces plain one-step retrieval.
         normalize:
             Passed to every one-step retrieval (scoring-only normalization).
+        key_query, key_memory:
+            Optional separate scoring keys, see hopfield_retrieve.
+        gate_center, gate_scale:
+            Novelty gate. None (default) = plain retrieval. Otherwise with e = ||q0 - qT||
+            per sample: g = sigmoid((e - gate_center) / gate_scale) and
+            out = q0 + g * (qT - q0): queries already close to memory (clean) are left
+            almost untouched, queries far from memory (corrupted) are replaced.
+            Get both numbers from calibrate_novelty_gate on clean data.
         return_states:
             If True, also return the list [q0, q1, ..., qT] for debugging.
 
@@ -179,6 +225,9 @@ def multi_step_retrieve(
     if isinstance(num_updates, bool) or not isinstance(num_updates, int) or num_updates <= 0:
         raise ValueError(f"num_updates must be a positive integer, got {num_updates!r}.")
 
+    if gate_center is not None and gate_scale <= 0:
+        raise ValueError(f"gate_scale must be positive, got {gate_scale!r}.")
+
     state = query
     states: list[torch.Tensor] | None = [query] if return_states else None
     weights: torch.Tensor | None = None
@@ -189,12 +238,21 @@ def multi_step_retrieve(
             memory=memory,
             beta=beta,
             normalize=normalize,
+            key_query=key_query,
+            key_memory=key_memory,
         )
         if states is not None:
             states.append(state)
 
     # num_updates > 0 is validated above, so the loop ran at least once.
     assert weights is not None
+
+    if gate_center is not None:
+        residual = torch.linalg.vector_norm(state - query, dim=-1, keepdim=True)
+        gate = torch.sigmoid((residual - gate_center) / gate_scale)
+        state = query + gate * (state - query)
+        if states is not None:
+            states[-1] = state
 
     if states is not None:
         return state, weights, states
@@ -611,3 +669,45 @@ def auto_smoothing_alpha(prune_patience: int) -> float:
     return 1.0 - 1.0 / float(max(int(prune_patience), 1))
 
 
+
+def calibrate_novelty_gate(
+    query: torch.Tensor,
+    memory: torch.Tensor,
+    *,
+    beta: float = 1.0,
+    normalize: bool = False,
+    key_query: torch.Tensor | None = None,
+    key_memory: torch.Tensor | None = None,
+    strictness: float = 1.0,
+    sharpness: float = 1.0,
+) -> tuple[float, float]:
+    """Calibrate (gate_center, gate_scale) for ``multi_step_retrieve`` from CLEAN queries.
+
+    Runs one-step retrieval on clean calibration queries (e.g. training
+    embeddings) and looks at e = ||q - retrieved||:
+        median, spread = median(e), p90(e) - median(e)
+        gate_center = median + strictness * spread
+        gate_scale  = spread / sharpness
+
+    A larger ``strictness`` leaves more clean inputs untouched (and repairs a
+    little less of mildly corrupted ones); ``sharpness`` makes the switch
+    harder. No corrupted data is needed. Use the same beta / normalize / keys
+    that the gated read will use.
+    """
+
+    with torch.no_grad():
+        retrieved, _ = hopfield_retrieve(
+            query,
+            memory,
+            beta=beta,
+            normalize=normalize,
+            key_query=key_query,
+            key_memory=key_memory,
+        )
+        residual = torch.linalg.vector_norm((query - retrieved).float(), dim=-1)
+        median = residual.median()
+        spread = (torch.quantile(residual, 0.9) - median).clamp_min(1e-6)
+        return (
+            float(median + strictness * spread),
+            float(spread / sharpness),
+        )

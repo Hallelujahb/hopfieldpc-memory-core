@@ -46,6 +46,8 @@ class HopfieldMemory(nn.Module):
         num_updates: int = 1,
         learnable_memory: bool = False,
         normalize: bool = False,
+        gate_center: float | None = None,
+        gate_scale: float = 1.0,
         return_diagnostics: bool = True,
         return_states: bool = False,
         diagnostics_top_k: int = 3,
@@ -83,6 +85,9 @@ class HopfieldMemory(nn.Module):
                 f"got {diagnostics_top_k!r}."
             )
 
+        if gate_center is not None and gate_scale <= 0:
+            raise ValueError(f"gate_scale must be positive, got {gate_scale!r}.")
+
         if learnable_memory and memory_size is None:
             raise ValueError("learnable_memory=True requires memory_size.")
 
@@ -92,6 +97,8 @@ class HopfieldMemory(nn.Module):
         self.num_updates = num_updates
         self.learnable_memory = bool(learnable_memory)
         self.normalize = bool(normalize)
+        self.gate_center = gate_center
+        self.gate_scale = gate_scale
         self.return_diagnostics = bool(return_diagnostics)
         self.return_states = bool(return_states)
         self.diagnostics_top_k = diagnostics_top_k
@@ -180,6 +187,8 @@ class HopfieldMemory(nn.Module):
         self,
         query: torch.Tensor,
         memory: torch.Tensor | None = None,
+        key_query: torch.Tensor | None = None,
+        key_memory: torch.Tensor | None = None,
     ) -> HopfieldMemoryOutput:
         """Run Hopfield retrieval (one step by default, multi-step if num_updates > 1).
 
@@ -207,6 +216,10 @@ class HopfieldMemory(nn.Module):
                 beta=self.beta,
                 num_updates=self.num_updates,
                 normalize=self.normalize,
+                key_query=key_query,
+                key_memory=key_memory,
+                gate_center=self.gate_center,
+                gate_scale=self.gate_scale,
                 return_states=True,
             )
         else:
@@ -216,6 +229,10 @@ class HopfieldMemory(nn.Module):
                 beta=self.beta,
                 num_updates=self.num_updates,
                 normalize=self.normalize,
+                key_query=key_query,
+                key_memory=key_memory,
+                gate_center=self.gate_center,
+                gate_scale=self.gate_scale,
                 return_states=False,
             )
             states = None
