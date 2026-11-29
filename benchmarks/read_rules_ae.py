@@ -79,8 +79,23 @@ def corrupt(x, kind, lvl, seed):
     return out
 
 
-EVAL = [("clean", 0), ("drop", .4), ("patches", 3), ("occl", 10), ("gauss", .4), ("sp", .15)]
+EVAL = [("clean", 0), ("drop", .4), ("patches", 3), ("occl", 10), ("gauss", .3), ("gauss", .4), ("sp", .15)]
 SEL = [("clean", 0), ("drop", .5), ("patches", 2), ("occl", 8), ("gauss", .3), ("sp", .1)]   # tuning levels differ from reported
+
+
+def noisy_batch(a):
+    """Training-time corruption (denoising AE): a quarter each of gaussian / salt-pepper / pixel dropout / erased patches."""
+    n, H = len(a), a.shape[-1]; q = n // 4; o = a.clone(); ar = torch.arange(H)
+    o[:q] = (a[:q] + torch.rand(q, 1, 1, 1) * .4 * torch.randn_like(a[:q])).clamp(0, 1)
+    u = torch.rand(q, 1, H, H); pr = torch.rand(q, 1, 1, 1) * .2; b = a[q:2 * q]
+    o[q:2 * q] = torch.where(u > 1 - pr / 2, torch.ones_like(b), torch.where(u < pr / 2, torch.zeros_like(b), b))
+    o[2 * q:3 * q] = a[2 * q:3 * q].masked_fill(torch.rand(q, 1, H, H) < torch.rand(q, 1, 1, 1) * .6, 0.)
+    m = n - 3 * q; side = H // 5; box = torch.zeros(m, 1, H, H, dtype=torch.bool)
+    for _ in range(3):
+        r, c = torch.randint(0, H - side + 1, (m, 1, 1)), torch.randint(0, H - side + 1, (m, 1, 1))
+        box |= ((ar.view(1, H, 1) >= r) & (ar.view(1, H, 1) < r + side) & (ar.view(1, 1, H) >= c) & (ar.view(1, 1, H) < c + side)).unsqueeze(1)
+    o[3 * q:] = a[3 * q:].masked_fill(box, 0.)
+    return o
 
 
 class Ctx:
@@ -93,7 +108,8 @@ def build(args):
     C, H = xtr.shape[1], xtr.shape[2]
     ae = AE(C, H, args.zdim); clf = clf_net(C); clf(xtr[:2])
     t = time.time()
-    fit(ae, lambda m, a, b: F.mse_loss(m.d(m.e(a)), a), xtr, ytr, args.epochs)
+    nz = noisy_batch if args.noise_train else (lambda a: a)
+    fit(ae, lambda m, a, b: F.mse_loss(m.d(m.e(nz(a))), a), xtr, ytr, args.epochs)
     fit(clf, lambda m, a, b: F.cross_entropy(m(a), b), xtr, ytr, 2)
     ae.eval(); clf.eval(); print(f"trained AE+clf in {time.time()-t:.0f}s")
     X = Ctx(); X.ae, X.clf, X.shape, X.args = ae, clf, (C, H, H), args
@@ -173,7 +189,7 @@ def evaluate(X, R, x, y, evals=EVAL, seed=11, bs=1000):
 
 
 def show(res):
-    kinds = [f"{k}" for k, _ in EVAL]; w = 30
+    kinds = ["clean" if k == "clean" else f"{k}{l:g}" for k, l in EVAL]; w = 30
     for title, key, fmt in [("ACCURACY of output (higher better)", "acc", "{:.3f}"), ("MSE vs CLEAN image (lower better)", "mse", "{:.4f}"),
                             ("VISIBLE-STROKE error (lower = visible parts preserved)", "vis", "{:.3f}")]:
         print(f"\n{title}\n{'':{w}}" + "".join(f"{k:>9}" for k in kinds))
@@ -205,7 +221,7 @@ if __name__ == "__main__":
     p.add_argument("--beta-lat", type=float, default=20); p.add_argument("--beta-pix", type=float, default=20)
     p.add_argument("--tau", type=float, default=.5); p.add_argument("--T", type=float, default=.2)
     p.add_argument("--q-lat", type=float, default=1.); p.add_argument("--q-pix", type=float, default=1.); p.add_argument("--sharp", type=float, default=2.)
-    p.add_argument("--tune", action="store_true"); p.add_argument("--quick", action="store_true")
+    p.add_argument("--noise-train", action="store_true"); p.add_argument("--tune", action="store_true"); p.add_argument("--quick", action="store_true")
     a = p.parse_args()
     if a.quick: a.n_train, a.n_test, a.epochs = 6000, 1000, 2
     X, (xtr, ytr), (xte, yte) = build(a)
