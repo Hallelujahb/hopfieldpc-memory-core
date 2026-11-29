@@ -1,0 +1,65 @@
+trained AE+clf in 190s
+
+tuning pixel coverage-gated fill on SEL levels (train subset, different levels/seed):
+  beta_pix=10  q=0.0: score=0.02875
+  beta_pix=10  q=1.0: score=0.02591
+  beta_pix=10  q=2.0: score=0.02635
+  beta_pix=20  q=0.0: score=0.02517
+  beta_pix=20  q=1.0: score=0.02386
+  beta_pix=20  q=2.0: score=0.02504
+  beta_pix=50  q=0.0: score=0.02318
+  beta_pix=50  q=1.0: score=0.02234
+  beta_pix=50  q=2.0: score=0.02389
+  -> using beta_pix=50 q_pix=1.0
+
+ACCURACY of output (higher better)
+                                  clean     drop  patches     occl    gauss       sp
+identity (corrupted input)        0.985    0.827    0.921    0.830    0.898    0.894
+AE only                           0.983    0.936    0.923    0.832    0.837    0.870
+latent read (CURRENT)             0.945    0.900    0.920    0.860    0.775    0.834
+latent nudge .5(z+r)              0.973    0.935    0.943    0.866    0.866    0.903
+latent novelty gate               0.974    0.945    0.934    0.862    0.848    0.862
+pixel read (plain)                0.948    0.928    0.919    0.866    0.917    0.936
+pixel fill (keep bright)          0.973    0.953    0.948    0.901    0.943    0.921
+pixel fill + clamp x3             0.958    0.938    0.933    0.891    0.901    0.916
+pixel coverage-gated fill         0.984    0.952    0.946    0.887    0.931    0.912
+coverage-gated fill -> AE         0.983    0.954    0.943    0.882    0.877    0.884
+
+MSE vs CLEAN image (lower better)
+                                  clean     drop  patches     occl    gauss       sp
+identity (corrupted input)       0.0000   0.0456   0.0139   0.0259   0.0797   0.0723
+AE only                          0.0017   0.0255   0.0137   0.0260   0.0470   0.0370
+latent read (CURRENT)            0.0284   0.0318   0.0292   0.0324   0.0464   0.0378
+latent nudge .5(z+r)             0.0080   0.0206   0.0139   0.0229   0.0360   0.0256
+latent novelty gate              0.0052   0.0231   0.0142   0.0241   0.0380   0.0313
+pixel read (plain)               0.0282   0.0290   0.0292   0.0312   0.0312   0.0288
+pixel fill (keep bright)         0.0101   0.0185   0.0135   0.0174   0.0488   0.0664
+pixel fill + clamp x3            0.0131   0.0216   0.0165   0.0206   0.0547   0.0715
+pixel coverage-gated fill        0.0013   0.0214   0.0115   0.0179   0.0702   0.0700
+coverage-gated fill -> AE        0.0038   0.0174   0.0134   0.0211   0.0471   0.0394
+
+VISIBLE-STROKE error (lower = visible parts preserved)
+                                  clean     drop  patches     occl    gauss       sp
+identity (corrupted input)        0.000    0.000    0.000    0.000    0.000    0.000
+AE only                           0.050    0.242    0.062    0.060    0.205    0.166
+latent read (CURRENT)             0.219    0.289    0.232    0.252    0.236    0.214
+latent nudge .5(z+r)              0.107    0.236    0.115    0.120    0.151    0.141
+latent novelty gate               0.079    0.234    0.097    0.122    0.173    0.180
+pixel read (plain)                0.286    0.291    0.286    0.289    0.356    0.287
+pixel fill (keep bright)          0.037    0.037    0.037    0.037    0.027    0.036
+pixel fill + clamp x3             0.037    0.037    0.037    0.037    0.022    0.035
+pixel coverage-gated fill         0.006    0.028    0.010    0.015    0.004    0.006
+coverage-gated fill -> AE         0.053    0.123    0.063    0.064    0.172    0.153
+
+SUMMARY (clean_drift = how much the read changes a CLEAN input; want ~0)
+                               clean_drift  noisy_acc  noisy_mse  clean_acc
+identity (corrupted input)          0.0000      0.874     0.0475      0.985
+AE only                             0.0017      0.879     0.0298      0.983
+latent read (CURRENT)               0.0284      0.858     0.0355      0.945
+latent nudge .5(z+r)                0.0080      0.903     0.0238      0.973
+latent novelty gate                 0.0052      0.890     0.0262      0.974
+pixel read (plain)                  0.0282      0.913     0.0299      0.948
+pixel fill (keep bright)            0.0101      0.933     0.0329      0.973
+pixel fill + clamp x3               0.0131      0.916     0.0370      0.958
+pixel coverage-gated fill           0.0013      0.926     0.0382      0.984
+coverage-gated fill -> AE           0.0038      0.908     0.0277      0.983
