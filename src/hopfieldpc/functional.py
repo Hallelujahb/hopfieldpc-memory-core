@@ -711,3 +711,178 @@ def calibrate_novelty_gate(
             float(median + strictness * spread),
             float(spread / sharpness),
         )
+
+
+
+def _coverage(query: torch.Tensor, retrieved: torch.Tensor) -> torch.Tensor:
+    """Fraction of the retrieved vector's mass that the query already contains."""
+
+    num = (query * retrieved).sum(dim=-1)
+    den = (retrieved * retrieved).sum(dim=-1).clamp_min(1e-6)
+    return num / den
+
+
+def _fill_scores(query: torch.Tensor, memory: torch.Tensor, beta: float):
+    q, m = query.float(), memory.float()
+    sims = torch.nn.functional.normalize(q, dim=-1, eps=1e-8) @ torch.nn.functional.normalize(
+        m, dim=-1, eps=1e-8
+    ).T
+    weights = torch.softmax(beta * sims, dim=-1)
+    return q, weights, weights @ m
+
+
+def fill_read(
+    query: torch.Tensor,
+    memory: torch.Tensor,
+    *,
+    beta: float = 20.0,
+    tau: float = 0.5,
+    temperature: float = 0.2,
+    gate_center: float | None = None,
+    gate_scale: float = 1.0,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Preserve-and-complete read for sparse, non-negative data (e.g. MNIST pixels).
+
+    Plain retrieval replaces the whole query by a weighted sum of memories, which
+    changes clean inputs. Here the query is kept wherever it has evidence (bright
+    entries) and only low entries are filled from the retrieved vector:
+
+        fill = sigmoid((tau - q) / temperature)          # ~1 where q is dark / missing
+        out  = q + gate * fill * (retrieved - q)
+
+    Scores use UNCENTERED cosine similarity, so dark entries carry no evidence.
+    ``gate`` (optional, per sample) is sigmoid((gate_center - coverage) / gate_scale),
+    where coverage = <q, r> / <r, r> is the fraction of the retrieved vector's mass
+    already present in q. Clean inputs have high coverage -> gate ~ 0 -> output ~ q;
+    damaged inputs have low coverage -> gate ~ 1 -> missing parts are filled.
+    Get gate_center / gate_scale from ``calibrate_coverage_gate`` on clean data.
+
+    Only valid when "dark" means "missing" (non-negative, sparse data). Not for
+    natural images (CIFAR-10): there a prototype read does not beat the autoencoder.
+
+    Returns:
+        out: [batch, dim], weights: [batch, num_memories]
+    """
+
+    if query.ndim != 2 or memory.ndim != 2 or query.shape[1] != memory.shape[1]:
+        raise ValueError(
+            "query must be [batch, dim] and memory [num_memories, dim]; "
+            f"got {tuple(query.shape)} and {tuple(memory.shape)}."
+        )
+    if temperature <= 0:
+        raise ValueError(f"temperature must be positive, got {temperature!r}.")
+    if gate_center is not None and gate_scale <= 0:
+        raise ValueError(f"gate_scale must be positive, got {gate_scale!r}.")
+
+    q, weights, retrieved = _fill_scores(query, memory, beta)
+    fill = torch.sigmoid((tau - q) / temperature)
+    if gate_center is not None:
+        gate = torch.sigmoid((gate_center - _coverage(q, retrieved)) / gate_scale)
+        fill = fill * gate.unsqueeze(-1)
+    out = q + fill * (retrieved - q)
+    return out.to(query.dtype), weights
+
+
+def calibrate_coverage_gate(
+    query: torch.Tensor,
+    memory: torch.Tensor,
+    *,
+    beta: float = 20.0,
+    strictness: float = 1.0,
+    sharpness: float = 2.0,
+) -> tuple[float, float]:
+    """Calibrate (gate_center, gate_scale) for ``fill_read`` from CLEAN queries only.
+
+        median, spread = median(c), median(c) - p10(c)      (c = coverage)
+        gate_center = median - strictness * spread
+        gate_scale  = spread / sharpness
+
+    Larger ``strictness`` leaves more clean inputs untouched (and repairs slightly
+    less of mildly damaged ones). No corrupted data is needed.
+    """
+
+    with torch.no_grad():
+        q, _, retrieved = _fill_scores(query, memory, beta)
+        cov = _coverage(q, retrieved)
+        median = cov.median()
+        spread = (median - torch.quantile(cov, 0.1)).clamp_min(1e-6)
+        return float(median - strictness * spread), float(spread / sharpness)
+
+
+
+def prototype_class_mass(
+    query: torch.Tensor,
+    memory: torch.Tensor,
+    labels: torch.Tensor,
+    *,
+    num_classes: int | None = None,
+    beta: float = 50.0,
+    center: torch.Tensor | None = None,
+) -> torch.Tensor:
+    """Softmax mass each class receives from the prototypes: [batch, num_classes].
+
+    Scores are cosine similarities (optionally after subtracting ``center``, e.g. the
+    mean of the training embeddings), scaled by ``beta`` and passed through softmax;
+    the weights of prototypes that share a label are summed. Rows sum to 1.
+    """
+
+    if query.ndim != 2 or memory.ndim != 2 or query.shape[1] != memory.shape[1]:
+        raise ValueError(
+            "query must be [batch, dim] and memory [num_memories, dim]; "
+            f"got {tuple(query.shape)} and {tuple(memory.shape)}."
+        )
+    if labels.ndim != 1 or labels.shape[0] != memory.shape[0]:
+        raise ValueError(f"labels must be [num_memories]; got {tuple(labels.shape)}.")
+    labels = labels.long()
+    classes = int(labels.max()) + 1 if num_classes is None else int(num_classes)
+    if int(labels.min()) < 0 or int(labels.max()) >= classes:
+        raise ValueError(f"labels must lie in [0, {classes}).")
+
+    q, m = query.float(), memory.float()
+    if center is not None:
+        q, m = q - center.float(), m - center.float()
+    nn_f = torch.nn.functional
+    sims = nn_f.normalize(q, dim=-1, eps=1e-8) @ nn_f.normalize(m, dim=-1, eps=1e-8).T
+    weights = torch.softmax(beta * sims, dim=-1)
+    return weights @ nn_f.one_hot(labels, classes).to(weights.dtype)
+
+
+def fusion_read(
+    logits: torch.Tensor,
+    query: torch.Tensor,
+    memory: torch.Tensor,
+    labels: torch.Tensor,
+    *,
+    beta: float = 50.0,
+    lam: float = 0.25,
+    center: torch.Tensor | None = None,
+    eps: float = 1e-6,
+) -> torch.Tensor:
+    """Late-fusion read: classifier log-probs + lam * log(prototype class mass).
+
+    Unlike a read that REPLACES the embedding by a retrieved vector, the query and the
+    classifier's own prediction are never overwritten, so clean inputs cannot be
+    damaged; the memory only adds class evidence. ``lam = 0`` returns exactly
+    ``log_softmax(logits)``. argmax over the result is the fused prediction.
+
+    Args:
+        logits: [batch, num_classes] classifier output for the (possibly noisy) input.
+        query: [batch, dim] embedding the logits were computed from.
+        memory, labels: [num_memories, dim] prototypes and their [num_memories] class ids.
+        beta, lam: similarity sharpness and memory weight (tune on validation data).
+        center: optional [dim] vector subtracted before cosine scoring.
+
+    Returns:
+        [batch, num_classes] fused log-scores.
+    """
+
+    if logits.ndim != 2 or logits.shape[0] != query.shape[0]:
+        raise ValueError(
+            f"logits must be [batch, num_classes] matching query; got {tuple(logits.shape)}."
+        )
+    if lam < 0:
+        raise ValueError(f"lam must be non-negative, got {lam!r}.")
+    mass = prototype_class_mass(
+        query, memory, labels, num_classes=logits.shape[-1], beta=beta, center=center
+    )
+    return torch.log_softmax(logits.float(), dim=-1) + lam * torch.log(mass + eps)
