@@ -268,6 +268,16 @@ def main():
         P["dr"] = tune(dr, RG, VAL); add("DAE -> restore", partial(dr, **P["dr"]))
         dm = lambda q, rl, rsp, rsn: L.restore(q, L.rr(q, **P["rr"], qsel=L.dae_out(q)), rl, rsp, rsn)
         P["dm"] = tune(dm, RG, VAL); add("DAE-guided A+ -> restore", partial(dm, **P["dm"]))
+    if dae is not None:
+        mixf = lambda q, w: w * L.dae_out(q) + (1 - w) * L.rr(q, **P["rr"])
+        P["mix"] = tune(mixf, dict(w=[.3, .5, .7, .85]), VAL); mix_f = partial(mixf, **P["mix"]); add("COMBO blend DAE+A+ (w tuned)", mix_f)
+        add("COMBO blend 50/50 (untuned)", partial(mixf, w=.5))
+        def self(q, m):
+            d = L.dae_out(q); r = L.rr(q, **P["rr"])
+            ld = F.relu(q - d).mean(-1, keepdim=True); lr = F.relu(q - r).mean(-1, keepdim=True)
+            u = (ld > lr + m).float(); return u * r + (1 - u) * d
+        P["sel"] = tune(self, dict(m=[0., .002, .005, .01]), VAL); add("COMBO select by ink loss", partial(self, **P["sel"]))
+        gfm = gate_fn(mix_f, VAL["clean0"][0], gq); P["gm"] = tune(gfm, dict(gq=gq), VAL); add("COMBO blend -> GATE", partial(gfm, **P["gm"]))
     print("evaluating...", flush=True)
     RES = []
     with torch.no_grad():
