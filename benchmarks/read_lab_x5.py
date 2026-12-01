@@ -113,6 +113,8 @@ def main():
     METH = [("identity", "b", lambda q: q),
             ("A+ robust (x2 params)", "b", lambda q: L.rr(q, lam=.03, sp=.5, sn=.3)),
             ("mentor plain read (beta 20)", "b", partial(L.plain, beta=20.)),
+            ("mentor nudge literal: q + read", "b", lambda q: (q + L.plain(q, 20.)).clamp(0, 1)),
+            ("mentor nudge blend 0.5", "b", lambda q: .5 * q + .5 * L.plain(q, 20.)),
             ("x4 EM detector + fill", "b", partial(x4.em, L, lam=.03, fb=.1, pk=7, dl=0, sp=.6)),
             ("ORACLE geometric-mask ridge", "o", partial(x3.ridge_o, L, K=kfit, lam=.1)),
             ("DET fill only", "b", mk(False)(**P1)),
