@@ -6,7 +6,7 @@ The plain read computes similarity to each stored vector, scales by beta, applie
 Task: find a read rule that (1) leaves clean input alone, (2) keeps visible strokes, (3) recovers missing strokes, on MNIST.
 
 ## What is in this change
-- Library (opt-in, defaults unchanged, with tests): optional arguments on the existing retrieval functions (`key_query`/`key_memory` for separate key and value scoring, a novelty gate on `multi_step_retrieve`) and new functions `calibrate_novelty_gate`, `fill_read`, `calibrate_coverage_gate`, `prototype_class_mass`, `fusion_read` in `src/hopfieldpc/functional.py`.
+- Library (opt-in, defaults unchanged, with tests): optional arguments on the existing retrieval functions (`key_query`/`key_memory` for separate key and value scoring, a novelty gate on `multi_step_retrieve`) and new functions `calibrate_novelty_gate`, `fill_read`, `calibrate_coverage_gate`, `prototype_class_mass`, `fusion_read`, `robust_ridge_read` (the robust local ridge read, the "robust local ridge (A+)" rows below; it does not gate by itself) in `src/hopfieldpc/functional.py`.
 - Benchmarks:
   - `read_rules_ae.py`, `cifar_embedding_read.py`: autoencoder-latent and embedding read rules (MNIST, CIFAR-10).
   - `read_lab_x1.py`: pixel-space exemplar reads with no autoencoder in the read path (robust local ridge, trust restore, novelty gate, denoising-AE baselines).

@@ -992,3 +992,112 @@ def fusion_read(
         query, memory, labels, num_classes=logits.shape[-1], beta=beta, center=center
     )
     return torch.log_softmax(logits.float(), dim=-1) + lam * torch.log(mass + eps)
+
+
+@torch.no_grad()
+def robust_ridge_read(
+    query: torch.Tensor,
+    memory: torch.Tensor,
+    *,
+    k: int = 48,
+    ridge: float = 0.03,
+    scale_above: float = 0.5,
+    scale_below: float = 0.3,
+    num_passes: int = 3,
+    clip: tuple[float, float] | None = (0.0, 1.0),
+    batch_size: int = 256,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Robust local-regression read: explain the query by a few stored vectors, ignore entries that disagree.
+
+    Plain retrieval returns a convex blend of memories, which blurs clean inputs. Here the query is fitted
+    in the affine span of its ``k`` nearest memories (ridge regression), so a query that lies near the span
+    is reproduced almost exactly instead of being averaged:
+
+        pass 0:  fit q to its k nearest memories (centered cosine similarity)
+        pass t:  trust_i = 1 / (1 + ((q_i - fit_i) / scale)^2)      # Cauchy weights, entries that disagree count less
+                 re-select the neighbours using the current fit, refit q with the weighted ridge
+
+    ``scale_above`` applies where the query is above the fit (isolated bright outliers, speckle) and
+    ``scale_below`` where it is below the fit (erased or missing entries), so the two kinds of
+    disagreement can be tolerated differently. Defaults come from tuning on MNIST pixels in [0, 1]
+    (benchmarks/read_lab_x1.py); rescale them for data with a different range.
+
+    This is an inference read: it runs without gradient tracking and returns a fitted vector, not a
+    softmax mixture. It does not hold clean inputs fixed by itself; combine it with a novelty gate if the
+    output must equal the query on clean data. The batch is processed in chunks of ``batch_size``
+    because the fit gathers ``[batch, k, dim]`` memory rows.
+
+    Args:
+        query: [batch, dim]
+        memory: [num_memories, dim]
+        k: number of neighbours used for each fit (capped at ``num_memories``)
+        ridge: ridge strength relative to the mean diagonal of the weighted Gram matrix (must be > 0)
+        scale_above, scale_below: Cauchy scales for entries above / below the fit (must be > 0)
+        num_passes: number of trust-weighted refits (0 gives the plain local ridge fit)
+        clip: (low, high) clamp applied to every fit, or None for no clamp
+        batch_size: rows of ``query`` processed at once
+
+    Returns:
+        out: [batch, dim], neighbours: [batch, k] indices of the memories used by the final fit
+    """
+
+    if query.ndim != 2 or memory.ndim != 2 or query.shape[1] != memory.shape[1]:
+        raise ValueError(
+            "query must be [batch, dim] and memory [num_memories, dim]; "
+            f"got {tuple(query.shape)} and {tuple(memory.shape)}."
+        )
+    if ridge <= 0:
+        raise ValueError(f"ridge must be positive, got {ridge!r}.")
+    if scale_above <= 0 or scale_below <= 0:
+        raise ValueError(f"scale_above and scale_below must be positive, got {scale_above!r}, {scale_below!r}.")
+    if num_passes < 0:
+        raise ValueError(f"num_passes must be non-negative, got {num_passes!r}.")
+    if batch_size < 1:
+        raise ValueError(f"batch_size must be at least 1, got {batch_size!r}.")
+    k = min(k, memory.shape[0])
+    if k < 2:
+        raise ValueError(f"need k >= 2 and at least 2 memories, got k={k} and {memory.shape[0]} memories.")
+
+    if query.shape[0] == 0:
+        return query.clone(), torch.zeros(0, k, dtype=torch.long, device=query.device)
+
+    work = torch.float64 if query.dtype == torch.float64 else torch.float32
+    mem = memory.to(work)
+    queries = query.to(work)
+    centre_of_memory = mem.mean(0)
+    unit = torch.nn.functional.normalize(mem - centre_of_memory, dim=-1)
+    eye = torch.eye(k, dtype=work, device=mem.device)
+
+    def neighbours(x: torch.Tensor) -> torch.Tensor:
+        sims = torch.nn.functional.normalize(x - centre_of_memory, dim=-1) @ unit.T
+        return sims.topk(k, dim=-1).indices
+
+    def fit(q: torch.Tensor, idx: torch.Tensor, weights: torch.Tensor | None) -> torch.Tensor:
+        rows = mem[idx]                                   # [b, k, d]
+        centre = rows.mean(1)                             # [b, d]
+        basis = rows - centre.unsqueeze(1)
+        target = q - centre
+        weighted = basis if weights is None else basis * weights.unsqueeze(1)
+        gram = weighted @ basis.transpose(1, 2)           # [b, k, k]
+        rhs = (weighted * target.unsqueeze(1)).sum(-1)    # [b, k]
+        diag = gram.diagonal(dim1=1, dim2=2).mean(-1, keepdim=True).clamp_min(1e-6)
+        gram = gram + (ridge * diag).unsqueeze(-1) * eye
+        coef = torch.linalg.solve(gram, rhs.unsqueeze(-1)).squeeze(-1)
+        out = centre + (coef.unsqueeze(-1) * basis).sum(1)
+        return out if clip is None else out.clamp(clip[0], clip[1])
+
+    def trust(diff: torch.Tensor) -> torch.Tensor:
+        scale = scale_below + (scale_above - scale_below) * (diff > 0).to(diff.dtype)
+        return 1.0 / (1.0 + (diff / scale) ** 2)
+
+    outs, used = [], []
+    for start in range(0, queries.shape[0], batch_size):
+        q = queries[start:start + batch_size]
+        idx = neighbours(q)
+        out = fit(q, idx, None)
+        for _ in range(num_passes):
+            idx = neighbours(out)
+            out = fit(q, idx, trust(q - out))
+        outs.append(out)
+        used.append(idx)
+    return torch.cat(outs).to(query.dtype), torch.cat(used)
