@@ -1,0 +1,1540 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 20,
+  "per_seed": [
+    {
+      "Direct": {
+        "none": {
+          "clean": {
+            "pixel_mse": 0.0051621729508042336,
+            "probe_accuracy": 0.7623999714851379,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 0.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.040725160390138626,
+            "probe_accuracy": 0.3034000098705292,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 0.0
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.03198804333806038,
+            "probe_accuracy": 0.3441999852657318,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 0.0
+          },
+          "occlusion": {
+            "pixel_mse": 0.028828388080000877,
+            "probe_accuracy": 0.6840999722480774,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 0.0
+          }
+        }
+      },
+      "EMA": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.07375510782003403,
+            "probe_accuracy": 0.4693000018596649,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.09663917869329453,
+            "probe_accuracy": 0.2793999910354614,
+            "helped_fraction": 0.06750000268220901,
+            "harmed_fraction": 0.9325000047683716
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.09388260543346405,
+            "probe_accuracy": 0.29840001463890076,
+            "helped_fraction": 0.04450000077486038,
+            "harmed_fraction": 0.9555000066757202
+          },
+          "occlusion": {
+            "pixel_mse": 0.07847514748573303,
+            "probe_accuracy": 0.41280001401901245,
+            "helped_fraction": 0.04410000145435333,
+            "harmed_fraction": 0.9559000134468079
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.03530853986740112,
+            "probe_accuracy": 0.49219998717308044,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05893200635910034,
+            "probe_accuracy": 0.2888000011444092,
+            "helped_fraction": 0.2556999921798706,
+            "harmed_fraction": 0.7443000078201294
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05537838861346245,
+            "probe_accuracy": 0.3100000023841858,
+            "helped_fraction": 0.13510000705718994,
+            "harmed_fraction": 0.8648999929428101
+          },
+          "occlusion": {
+            "pixel_mse": 0.05436735227704048,
+            "probe_accuracy": 0.4447999894618988,
+            "helped_fraction": 0.013299999758601189,
+            "harmed_fraction": 0.9866999983787537
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.03095446154475212,
+            "probe_accuracy": 0.5544999837875366,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05241420865058899,
+            "probe_accuracy": 0.2720000147819519,
+            "helped_fraction": 0.32420000433921814,
+            "harmed_fraction": 0.6758000254631042
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.04909983277320862,
+            "probe_accuracy": 0.3163999915122986,
+            "helped_fraction": 0.20160000026226044,
+            "harmed_fraction": 0.7983999848365784
+          },
+          "occlusion": {
+            "pixel_mse": 0.04915979504585266,
+            "probe_accuracy": 0.46889999508857727,
+            "helped_fraction": 0.04320000112056732,
+            "harmed_fraction": 0.9567999839782715
+          }
+        }
+      },
+      "Kalman": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.08307749032974243,
+            "probe_accuracy": 0.3986000120639801,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.10194528102874756,
+            "probe_accuracy": 0.1881999969482422,
+            "helped_fraction": 0.023000000044703484,
+            "harmed_fraction": 0.9769999980926514
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.10193523019552231,
+            "probe_accuracy": 0.19130000472068787,
+            "helped_fraction": 0.009800000116229057,
+            "harmed_fraction": 0.9901999831199646
+          },
+          "occlusion": {
+            "pixel_mse": 0.08634015917778015,
+            "probe_accuracy": 0.36399999260902405,
+            "helped_fraction": 0.033399999141693115,
+            "harmed_fraction": 0.9666000008583069
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.04004489630460739,
+            "probe_accuracy": 0.43630000948905945,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.06527940928936005,
+            "probe_accuracy": 0.19269999861717224,
+            "helped_fraction": 0.12380000203847885,
+            "harmed_fraction": 0.8762000203132629
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.06257608532905579,
+            "probe_accuracy": 0.20069999992847443,
+            "helped_fraction": 0.04659999907016754,
+            "harmed_fraction": 0.9534000158309937
+          },
+          "occlusion": {
+            "pixel_mse": 0.056055936962366104,
+            "probe_accuracy": 0.3921000063419342,
+            "helped_fraction": 0.017000000923871994,
+            "harmed_fraction": 0.9829999804496765
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.03473728895187378,
+            "probe_accuracy": 0.515999972820282,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.0578099749982357,
+            "probe_accuracy": 0.20679999887943268,
+            "helped_fraction": 0.2151000052690506,
+            "harmed_fraction": 0.7849000096321106
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05548527091741562,
+            "probe_accuracy": 0.2152000069618225,
+            "helped_fraction": 0.09109999984502792,
+            "harmed_fraction": 0.9089000225067139
+          },
+          "occlusion": {
+            "pixel_mse": 0.050436995923519135,
+            "probe_accuracy": 0.45010000467300415,
+            "helped_fraction": 0.03759999945759773,
+            "harmed_fraction": 0.9624000191688538
+          }
+        }
+      },
+      "Hybrid": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.07340631633996964,
+            "probe_accuracy": 0.49000000953674316,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.09616466611623764,
+            "probe_accuracy": 0.20329999923706055,
+            "helped_fraction": 0.03460000082850456,
+            "harmed_fraction": 0.965399980545044
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.09431175887584686,
+            "probe_accuracy": 0.2362000048160553,
+            "helped_fraction": 0.027000000700354576,
+            "harmed_fraction": 0.9729999899864197
+          },
+          "occlusion": {
+            "pixel_mse": 0.07724611461162567,
+            "probe_accuracy": 0.4471000134944916,
+            "helped_fraction": 0.04749999940395355,
+            "harmed_fraction": 0.9524999856948853
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.034620314836502075,
+            "probe_accuracy": 0.5354999899864197,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05776557698845863,
+            "probe_accuracy": 0.24040000140666962,
+            "helped_fraction": 0.19539999961853027,
+            "harmed_fraction": 0.8046000003814697
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05419441685080528,
+            "probe_accuracy": 0.2800999879837036,
+            "helped_fraction": 0.10189999639987946,
+            "harmed_fraction": 0.8981000185012817
+          },
+          "occlusion": {
+            "pixel_mse": 0.052815888077020645,
+            "probe_accuracy": 0.48410001397132874,
+            "helped_fraction": 0.013100000098347664,
+            "harmed_fraction": 0.9868999719619751
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.030206717550754547,
+            "probe_accuracy": 0.6222000122070312,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05098371580243111,
+            "probe_accuracy": 0.2418999969959259,
+            "helped_fraction": 0.2992999851703644,
+            "harmed_fraction": 0.7006999850273132
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.04773159325122833,
+            "probe_accuracy": 0.29980000853538513,
+            "helped_fraction": 0.16820000112056732,
+            "harmed_fraction": 0.8317999839782715
+          },
+          "occlusion": {
+            "pixel_mse": 0.0476379469037056,
+            "probe_accuracy": 0.5389999747276306,
+            "helped_fraction": 0.04450000077486038,
+            "harmed_fraction": 0.9555000066757202
+          }
+        }
+      },
+      "Momentum": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.076952263712883,
+            "probe_accuracy": 0.45820000767707825,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.10489781200885773,
+            "probe_accuracy": 0.17000000178813934,
+            "helped_fraction": 0.01269999984651804,
+            "harmed_fraction": 0.9872999787330627
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.10319257527589798,
+            "probe_accuracy": 0.18449999392032623,
+            "helped_fraction": 0.007199999876320362,
+            "harmed_fraction": 0.9927999973297119
+          },
+          "occlusion": {
+            "pixel_mse": 0.07886368036270142,
+            "probe_accuracy": 0.42320001125335693,
+            "helped_fraction": 0.040300000458955765,
+            "harmed_fraction": 0.9596999883651733
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.03471393883228302,
+            "probe_accuracy": 0.4537000060081482,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.06369268894195557,
+            "probe_accuracy": 0.17419999837875366,
+            "helped_fraction": 0.14319999516010284,
+            "harmed_fraction": 0.8568000197410583
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.058901164680719376,
+            "probe_accuracy": 0.20440000295639038,
+            "helped_fraction": 0.06129999831318855,
+            "harmed_fraction": 0.9387000203132629
+          },
+          "occlusion": {
+            "pixel_mse": 0.05203821882605553,
+            "probe_accuracy": 0.42179998755455017,
+            "helped_fraction": 0.01600000075995922,
+            "harmed_fraction": 0.984000027179718
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.030030597001314163,
+            "probe_accuracy": 0.5759000182151794,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.055710308253765106,
+            "probe_accuracy": 0.2418999969959259,
+            "helped_fraction": 0.23559999465942383,
+            "harmed_fraction": 0.7644000053405762
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05170467495918274,
+            "probe_accuracy": 0.2549999952316284,
+            "helped_fraction": 0.11460000276565552,
+            "harmed_fraction": 0.8853999972343445
+          },
+          "occlusion": {
+            "pixel_mse": 0.04663200303912163,
+            "probe_accuracy": 0.5141000151634216,
+            "helped_fraction": 0.04270000010728836,
+            "harmed_fraction": 0.9573000073432922
+          }
+        }
+      },
+      "Dynamic": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.07767069339752197,
+            "probe_accuracy": 0.4343000054359436,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.11930545419454575,
+            "probe_accuracy": 0.15649999678134918,
+            "helped_fraction": 0.01590000092983246,
+            "harmed_fraction": 0.9840999841690063
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.11392313241958618,
+            "probe_accuracy": 0.1687999963760376,
+            "helped_fraction": 0.007699999958276749,
+            "harmed_fraction": 0.9922999739646912
+          },
+          "occlusion": {
+            "pixel_mse": 0.08169221878051758,
+            "probe_accuracy": 0.3898000121116638,
+            "helped_fraction": 0.041200000792741776,
+            "harmed_fraction": 0.9588000178337097
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.03628632426261902,
+            "probe_accuracy": 0.45089998841285706,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.07509799301624298,
+            "probe_accuracy": 0.15780000388622284,
+            "helped_fraction": 0.06069999933242798,
+            "harmed_fraction": 0.939300000667572
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.06697933375835419,
+            "probe_accuracy": 0.17820000648498535,
+            "helped_fraction": 0.03720000013709068,
+            "harmed_fraction": 0.9628000259399414
+          },
+          "occlusion": {
+            "pixel_mse": 0.053486503660678864,
+            "probe_accuracy": 0.40799999237060547,
+            "helped_fraction": 0.012199999764561653,
+            "harmed_fraction": 0.9878000020980835
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.031465306878089905,
+            "probe_accuracy": 0.5837000012397766,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.06649410724639893,
+            "probe_accuracy": 0.20999999344348907,
+            "helped_fraction": 0.09709999710321426,
+            "harmed_fraction": 0.902899980545044
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05940018966794014,
+            "probe_accuracy": 0.24699999392032623,
+            "helped_fraction": 0.06719999760389328,
+            "harmed_fraction": 0.9327999949455261
+          },
+          "occlusion": {
+            "pixel_mse": 0.04811991751194,
+            "probe_accuracy": 0.5073000192642212,
+            "helped_fraction": 0.04320000112056732,
+            "harmed_fraction": 0.9567999839782715
+          }
+        }
+      },
+      "GASS": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.05743137374520302,
+            "probe_accuracy": 0.5277000069618225,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05983258783817291,
+            "probe_accuracy": 0.506600022315979,
+            "helped_fraction": 0.2484000027179718,
+            "harmed_fraction": 0.7516000270843506
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05894157290458679,
+            "probe_accuracy": 0.5091000199317932,
+            "helped_fraction": 0.1525000035762787,
+            "harmed_fraction": 0.8475000262260437
+          },
+          "occlusion": {
+            "pixel_mse": 0.05959758162498474,
+            "probe_accuracy": 0.5008999705314636,
+            "helped_fraction": 0.09610000252723694,
+            "harmed_fraction": 0.9039000272750854
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.02548234350979328,
+            "probe_accuracy": 0.6861000061035156,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.03579794988036156,
+            "probe_accuracy": 0.6538000106811523,
+            "helped_fraction": 0.6553000211715698,
+            "harmed_fraction": 0.34470000863075256
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.03741639107465744,
+            "probe_accuracy": 0.659500002861023,
+            "helped_fraction": 0.38589999079704285,
+            "harmed_fraction": 0.6140999794006348
+          },
+          "occlusion": {
+            "pixel_mse": 0.044656623154878616,
+            "probe_accuracy": 0.6236000061035156,
+            "helped_fraction": 0.027300000190734863,
+            "harmed_fraction": 0.9726999998092651
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.021890483796596527,
+            "probe_accuracy": 0.7276999950408936,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.03152061253786087,
+            "probe_accuracy": 0.47290000319480896,
+            "helped_fraction": 0.7746000289916992,
+            "harmed_fraction": 0.22540000081062317
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.03251032903790474,
+            "probe_accuracy": 0.516700029373169,
+            "helped_fraction": 0.521399974822998,
+            "harmed_fraction": 0.47859999537467957
+          },
+          "occlusion": {
+            "pixel_mse": 0.039944328367710114,
+            "probe_accuracy": 0.659600019454956,
+            "helped_fraction": 0.08900000154972076,
+            "harmed_fraction": 0.9110000133514404
+          }
+        }
+      }
+    },
+    {
+      "Direct": {
+        "none": {
+          "clean": {
+            "pixel_mse": 0.004460650496184826,
+            "probe_accuracy": 0.7972000241279602,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 0.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.03160528466105461,
+            "probe_accuracy": 0.28679999709129333,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 0.0
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.025835270062088966,
+            "probe_accuracy": 0.45579999685287476,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 0.0
+          },
+          "occlusion": {
+            "pixel_mse": 0.028158048167824745,
+            "probe_accuracy": 0.6973000168800354,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 0.0
+          }
+        }
+      },
+      "EMA": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.07860925793647766,
+            "probe_accuracy": 0.3443000018596649,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.08912084251642227,
+            "probe_accuracy": 0.2872999906539917,
+            "helped_fraction": 0.02759999968111515,
+            "harmed_fraction": 0.9724000096321106
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.089446522295475,
+            "probe_accuracy": 0.28040000796318054,
+            "helped_fraction": 0.01080000028014183,
+            "harmed_fraction": 0.9891999959945679
+          },
+          "occlusion": {
+            "pixel_mse": 0.08158764988183975,
+            "probe_accuracy": 0.31119999289512634,
+            "helped_fraction": 0.026000000536441803,
+            "harmed_fraction": 0.9739999771118164
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.034855909645557404,
+            "probe_accuracy": 0.3855000138282776,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05024835467338562,
+            "probe_accuracy": 0.3003999888896942,
+            "helped_fraction": 0.15760000050067902,
+            "harmed_fraction": 0.8424000144004822
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.04895637184381485,
+            "probe_accuracy": 0.296999990940094,
+            "helped_fraction": 0.06239999830722809,
+            "harmed_fraction": 0.9376000165939331
+          },
+          "occlusion": {
+            "pixel_mse": 0.05292653664946556,
+            "probe_accuracy": 0.34119999408721924,
+            "helped_fraction": 0.0027000000700354576,
+            "harmed_fraction": 0.9973000288009644
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.029678912833333015,
+            "probe_accuracy": 0.5284000039100647,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.0430615060031414,
+            "probe_accuracy": 0.39480000734329224,
+            "helped_fraction": 0.2551000118255615,
+            "harmed_fraction": 0.7448999881744385
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.04236288368701935,
+            "probe_accuracy": 0.3564000129699707,
+            "helped_fraction": 0.11800000071525574,
+            "harmed_fraction": 0.8820000290870667
+          },
+          "occlusion": {
+            "pixel_mse": 0.04691625386476517,
+            "probe_accuracy": 0.47119998931884766,
+            "helped_fraction": 0.027699999511241913,
+            "harmed_fraction": 0.9722999930381775
+          }
+        }
+      },
+      "Kalman": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.08578509092330933,
+            "probe_accuracy": 0.34290000796318054,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.09708930552005768,
+            "probe_accuracy": 0.2842999994754791,
+            "helped_fraction": 0.018300000578165054,
+            "harmed_fraction": 0.9817000031471252
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.09520970284938812,
+            "probe_accuracy": 0.2892000079154968,
+            "helped_fraction": 0.006300000008195639,
+            "harmed_fraction": 0.9937000274658203
+          },
+          "occlusion": {
+            "pixel_mse": 0.08688722550868988,
+            "probe_accuracy": 0.3190000057220459,
+            "helped_fraction": 0.01510000042617321,
+            "harmed_fraction": 0.9848999977111816
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.03785928338766098,
+            "probe_accuracy": 0.39800000190734863,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05256978049874306,
+            "probe_accuracy": 0.3190999925136566,
+            "helped_fraction": 0.09989999979734421,
+            "harmed_fraction": 0.9000999927520752
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.050478313118219376,
+            "probe_accuracy": 0.31610000133514404,
+            "helped_fraction": 0.043299999088048935,
+            "harmed_fraction": 0.9567000269889832
+          },
+          "occlusion": {
+            "pixel_mse": 0.05489639192819595,
+            "probe_accuracy": 0.3580999970436096,
+            "helped_fraction": 0.0010999999940395355,
+            "harmed_fraction": 0.9988999962806702
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.03242034465074539,
+            "probe_accuracy": 0.5037000179290771,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.04560253396630287,
+            "probe_accuracy": 0.3499999940395355,
+            "helped_fraction": 0.1754000037908554,
+            "harmed_fraction": 0.8245999813079834
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.04386203736066818,
+            "probe_accuracy": 0.3418999910354614,
+            "helped_fraction": 0.08829999715089798,
+            "harmed_fraction": 0.9117000102996826
+          },
+          "occlusion": {
+            "pixel_mse": 0.048795007169246674,
+            "probe_accuracy": 0.4422000050544739,
+            "helped_fraction": 0.013500000350177288,
+            "harmed_fraction": 0.9865000247955322
+          }
+        }
+      },
+      "Hybrid": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.07820449769496918,
+            "probe_accuracy": 0.3458999991416931,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.09536585956811905,
+            "probe_accuracy": 0.2581999897956848,
+            "helped_fraction": 0.023000000044703484,
+            "harmed_fraction": 0.9769999980926514
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.09285660833120346,
+            "probe_accuracy": 0.2703000009059906,
+            "helped_fraction": 0.008500000461935997,
+            "harmed_fraction": 0.9915000200271606
+          },
+          "occlusion": {
+            "pixel_mse": 0.08143145591020584,
+            "probe_accuracy": 0.3037000000476837,
+            "helped_fraction": 0.017999999225139618,
+            "harmed_fraction": 0.9819999933242798
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.03355586528778076,
+            "probe_accuracy": 0.3978999853134155,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.052702490240335464,
+            "probe_accuracy": 0.29760000109672546,
+            "helped_fraction": 0.10599999874830246,
+            "harmed_fraction": 0.8939999938011169
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.04956924542784691,
+            "probe_accuracy": 0.3133000135421753,
+            "helped_fraction": 0.049400001764297485,
+            "harmed_fraction": 0.9506000280380249
+          },
+          "occlusion": {
+            "pixel_mse": 0.051947589963674545,
+            "probe_accuracy": 0.34200000762939453,
+            "helped_fraction": 0.002300000051036477,
+            "harmed_fraction": 0.9976999759674072
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.028630206361413002,
+            "probe_accuracy": 0.5403000116348267,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.04558411240577698,
+            "probe_accuracy": 0.3167000114917755,
+            "helped_fraction": 0.17299999296665192,
+            "harmed_fraction": 0.8270000219345093
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.04299533739686012,
+            "probe_accuracy": 0.33730000257492065,
+            "helped_fraction": 0.10100000351667404,
+            "harmed_fraction": 0.8989999890327454
+          },
+          "occlusion": {
+            "pixel_mse": 0.04611781984567642,
+            "probe_accuracy": 0.47749999165534973,
+            "helped_fraction": 0.022700000554323196,
+            "harmed_fraction": 0.9772999882698059
+          }
+        }
+      },
+      "Momentum": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.08455245196819305,
+            "probe_accuracy": 0.3398999869823456,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.10091084241867065,
+            "probe_accuracy": 0.2632000148296356,
+            "helped_fraction": 0.013000000268220901,
+            "harmed_fraction": 0.9869999885559082
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.10182677954435349,
+            "probe_accuracy": 0.2540000081062317,
+            "helped_fraction": 0.0035000001080334187,
+            "harmed_fraction": 0.9965000152587891
+          },
+          "occlusion": {
+            "pixel_mse": 0.0882907509803772,
+            "probe_accuracy": 0.3151000142097473,
+            "helped_fraction": 0.01600000075995922,
+            "harmed_fraction": 0.984000027179718
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.03640566021203995,
+            "probe_accuracy": 0.39730000495910645,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05905194208025932,
+            "probe_accuracy": 0.29350000619888306,
+            "helped_fraction": 0.10450000315904617,
+            "harmed_fraction": 0.8955000042915344
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05718632787466049,
+            "probe_accuracy": 0.2809000015258789,
+            "helped_fraction": 0.03550000116229057,
+            "harmed_fraction": 0.9645000100135803
+          },
+          "occlusion": {
+            "pixel_mse": 0.05340931564569473,
+            "probe_accuracy": 0.35670000314712524,
+            "helped_fraction": 0.0027000000700354576,
+            "harmed_fraction": 0.9973000288009644
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.03100627101957798,
+            "probe_accuracy": 0.5888000130653381,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.051203273236751556,
+            "probe_accuracy": 0.33180001378059387,
+            "helped_fraction": 0.17890000343322754,
+            "harmed_fraction": 0.8210999965667725
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.04999449476599693,
+            "probe_accuracy": 0.353300005197525,
+            "helped_fraction": 0.07599999755620956,
+            "harmed_fraction": 0.9240000247955322
+          },
+          "occlusion": {
+            "pixel_mse": 0.04743534326553345,
+            "probe_accuracy": 0.5181999802589417,
+            "helped_fraction": 0.020500000566244125,
+            "harmed_fraction": 0.9794999957084656
+          }
+        }
+      },
+      "Dynamic": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.08334841579198837,
+            "probe_accuracy": 0.3725000023841858,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.10096084326505661,
+            "probe_accuracy": 0.26579999923706055,
+            "helped_fraction": 0.017999999225139618,
+            "harmed_fraction": 0.9819999933242798
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.09864940494298935,
+            "probe_accuracy": 0.2703999876976013,
+            "helped_fraction": 0.006599999964237213,
+            "harmed_fraction": 0.993399977684021
+          },
+          "occlusion": {
+            "pixel_mse": 0.08720875531435013,
+            "probe_accuracy": 0.32829999923706055,
+            "helped_fraction": 0.021800000220537186,
+            "harmed_fraction": 0.9782000184059143
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.03634300082921982,
+            "probe_accuracy": 0.36579999327659607,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.056091077625751495,
+            "probe_accuracy": 0.3237000107765198,
+            "helped_fraction": 0.06440000236034393,
+            "harmed_fraction": 0.9355999827384949
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05186755955219269,
+            "probe_accuracy": 0.3192000091075897,
+            "helped_fraction": 0.040699999779462814,
+            "harmed_fraction": 0.9592999815940857
+          },
+          "occlusion": {
+            "pixel_mse": 0.05390283837914467,
+            "probe_accuracy": 0.31859999895095825,
+            "helped_fraction": 0.004399999976158142,
+            "harmed_fraction": 0.9955999851226807
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.03100454993546009,
+            "probe_accuracy": 0.4781000018119812,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.048039283603429794,
+            "probe_accuracy": 0.28850001096725464,
+            "helped_fraction": 0.1265999972820282,
+            "harmed_fraction": 0.8733999729156494
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.044952258467674255,
+            "probe_accuracy": 0.31949999928474426,
+            "helped_fraction": 0.08089999854564667,
+            "harmed_fraction": 0.9190999865531921
+          },
+          "occlusion": {
+            "pixel_mse": 0.0478118360042572,
+            "probe_accuracy": 0.4059000015258789,
+            "helped_fraction": 0.0284000001847744,
+            "harmed_fraction": 0.9715999960899353
+          }
+        }
+      },
+      "GASS": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.05506615713238716,
+            "probe_accuracy": 0.3555000126361847,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.056523047387599945,
+            "probe_accuracy": 0.3472999930381775,
+            "helped_fraction": 0.16220000386238098,
+            "harmed_fraction": 0.8378000259399414
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05601043626666069,
+            "probe_accuracy": 0.34700000286102295,
+            "helped_fraction": 0.08370000123977661,
+            "harmed_fraction": 0.9162999987602234
+          },
+          "occlusion": {
+            "pixel_mse": 0.057665757834911346,
+            "probe_accuracy": 0.3303000032901764,
+            "helped_fraction": 0.09239999949932098,
+            "harmed_fraction": 0.9075999855995178
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.023352546617388725,
+            "probe_accuracy": 0.6402000188827515,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.03251821547746658,
+            "probe_accuracy": 0.6255000233650208,
+            "helped_fraction": 0.5267999768257141,
+            "harmed_fraction": 0.4731999933719635
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.03500061109662056,
+            "probe_accuracy": 0.5558000206947327,
+            "helped_fraction": 0.2508000135421753,
+            "harmed_fraction": 0.7491999864578247
+          },
+          "occlusion": {
+            "pixel_mse": 0.04277714341878891,
+            "probe_accuracy": 0.5976999998092651,
+            "helped_fraction": 0.021700000390410423,
+            "harmed_fraction": 0.9782999753952026
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.020009538158774376,
+            "probe_accuracy": 0.7064999938011169,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.02824234962463379,
+            "probe_accuracy": 0.3456000089645386,
+            "helped_fraction": 0.6640999913215637,
+            "harmed_fraction": 0.3359000086784363
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.030338553711771965,
+            "probe_accuracy": 0.5397999882698059,
+            "helped_fraction": 0.3871999979019165,
+            "harmed_fraction": 0.6128000020980835
+          },
+          "occlusion": {
+            "pixel_mse": 0.038126133382320404,
+            "probe_accuracy": 0.5799999833106995,
+            "helped_fraction": 0.09600000083446503,
+            "harmed_fraction": 0.9039999842643738
+          }
+        }
+      }
+    },
+    {
+      "Direct": {
+        "none": {
+          "clean": {
+            "pixel_mse": 0.005021850112825632,
+            "probe_accuracy": 0.7965999841690063,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 0.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.03604983165860176,
+            "probe_accuracy": 0.34380000829696655,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 0.0
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.031031105667352676,
+            "probe_accuracy": 0.37470000982284546,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 0.0
+          },
+          "occlusion": {
+            "pixel_mse": 0.028532151132822037,
+            "probe_accuracy": 0.7134000062942505,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 0.0
+          }
+        }
+      },
+      "EMA": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.0822804719209671,
+            "probe_accuracy": 0.38830000162124634,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.10007108002901077,
+            "probe_accuracy": 0.21549999713897705,
+            "helped_fraction": 0.026100000366568565,
+            "harmed_fraction": 0.9739000201225281
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.1008794829249382,
+            "probe_accuracy": 0.19830000400543213,
+            "helped_fraction": 0.01269999984651804,
+            "harmed_fraction": 0.9872999787330627
+          },
+          "occlusion": {
+            "pixel_mse": 0.08489148318767548,
+            "probe_accuracy": 0.3531999886035919,
+            "helped_fraction": 0.0203000009059906,
+            "harmed_fraction": 0.9797000288963318
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.03826383501291275,
+            "probe_accuracy": 0.3944999873638153,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.06154404208064079,
+            "probe_accuracy": 0.2167000025510788,
+            "helped_fraction": 0.1242000013589859,
+            "harmed_fraction": 0.8758000135421753
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.06047612801194191,
+            "probe_accuracy": 0.2029999941587448,
+            "helped_fraction": 0.06350000202655792,
+            "harmed_fraction": 0.9365000128746033
+          },
+          "occlusion": {
+            "pixel_mse": 0.054674964398145676,
+            "probe_accuracy": 0.3619999885559082,
+            "helped_fraction": 0.0035000001080334187,
+            "harmed_fraction": 0.9965000152587891
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.033484626561403275,
+            "probe_accuracy": 0.5612999796867371,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05485894903540611,
+            "probe_accuracy": 0.23899999260902405,
+            "helped_fraction": 0.1695999950170517,
+            "harmed_fraction": 0.8303999900817871
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05379445105791092,
+            "probe_accuracy": 0.23600000143051147,
+            "helped_fraction": 0.10159999877214432,
+            "harmed_fraction": 0.8984000086784363
+          },
+          "occlusion": {
+            "pixel_mse": 0.049417950212955475,
+            "probe_accuracy": 0.48100000619888306,
+            "helped_fraction": 0.017100000753998756,
+            "harmed_fraction": 0.9829000234603882
+          }
+        }
+      },
+      "Kalman": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.08504470437765121,
+            "probe_accuracy": 0.32690000534057617,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.09289254993200302,
+            "probe_accuracy": 0.24879999458789825,
+            "helped_fraction": 0.016499999910593033,
+            "harmed_fraction": 0.9835000038146973
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.09443625807762146,
+            "probe_accuracy": 0.23479999601840973,
+            "helped_fraction": 0.006500000134110451,
+            "harmed_fraction": 0.9934999942779541
+          },
+          "occlusion": {
+            "pixel_mse": 0.08651846647262573,
+            "probe_accuracy": 0.31349998712539673,
+            "helped_fraction": 0.004600000102072954,
+            "harmed_fraction": 0.9954000115394592
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.037193406373262405,
+            "probe_accuracy": 0.4189000129699707,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.052177544683218,
+            "probe_accuracy": 0.2711000144481659,
+            "helped_fraction": 0.20329999923706055,
+            "harmed_fraction": 0.7967000007629395
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05316600948572159,
+            "probe_accuracy": 0.25920000672340393,
+            "helped_fraction": 0.08399999886751175,
+            "harmed_fraction": 0.9160000085830688
+          },
+          "occlusion": {
+            "pixel_mse": 0.05462349206209183,
+            "probe_accuracy": 0.38679999113082886,
+            "helped_fraction": 9.999999747378752e-05,
+            "harmed_fraction": 0.9998999834060669
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.0320284329354763,
+            "probe_accuracy": 0.6348999738693237,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.04654489830136299,
+            "probe_accuracy": 0.31690001487731934,
+            "helped_fraction": 0.30140000581741333,
+            "harmed_fraction": 0.6985999941825867
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.047108881175518036,
+            "probe_accuracy": 0.33820000290870667,
+            "helped_fraction": 0.15839999914169312,
+            "harmed_fraction": 0.8416000008583069
+          },
+          "occlusion": {
+            "pixel_mse": 0.04886516556143761,
+            "probe_accuracy": 0.554099977016449,
+            "helped_fraction": 0.003700000001117587,
+            "harmed_fraction": 0.9962999820709229
+          }
+        }
+      },
+      "Hybrid": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.08369393646717072,
+            "probe_accuracy": 0.353300005197525,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.0959944948554039,
+            "probe_accuracy": 0.21639999747276306,
+            "helped_fraction": 0.019300000742077827,
+            "harmed_fraction": 0.9807000160217285
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.0959949791431427,
+            "probe_accuracy": 0.2092999964952469,
+            "helped_fraction": 0.009100000374019146,
+            "harmed_fraction": 0.9908999800682068
+          },
+          "occlusion": {
+            "pixel_mse": 0.08464935421943665,
+            "probe_accuracy": 0.3400999903678894,
+            "helped_fraction": 0.01080000028014183,
+            "harmed_fraction": 0.9891999959945679
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.03757039085030556,
+            "probe_accuracy": 0.4081999957561493,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05662177875638008,
+            "probe_accuracy": 0.23800000548362732,
+            "helped_fraction": 0.15729999542236328,
+            "harmed_fraction": 0.8427000045776367
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05602611228823662,
+            "probe_accuracy": 0.23659999668598175,
+            "helped_fraction": 0.06830000132322311,
+            "harmed_fraction": 0.9316999912261963
+          },
+          "occlusion": {
+            "pixel_mse": 0.054296258836984634,
+            "probe_accuracy": 0.38359999656677246,
+            "helped_fraction": 0.0010000000474974513,
+            "harmed_fraction": 0.9990000128746033
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.03220623731613159,
+            "probe_accuracy": 0.6230000257492065,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.04993199184536934,
+            "probe_accuracy": 0.2924000024795532,
+            "helped_fraction": 0.2289000004529953,
+            "harmed_fraction": 0.7710999846458435
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.049136653542518616,
+            "probe_accuracy": 0.2996000051498413,
+            "helped_fraction": 0.12790000438690186,
+            "harmed_fraction": 0.8720999956130981
+          },
+          "occlusion": {
+            "pixel_mse": 0.04845908656716347,
+            "probe_accuracy": 0.5583999752998352,
+            "helped_fraction": 0.011699999682605267,
+            "harmed_fraction": 0.9883000254631042
+          }
+        }
+      },
+      "Momentum": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.08977675437927246,
+            "probe_accuracy": 0.27549999952316284,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.09861856698989868,
+            "probe_accuracy": 0.15469999611377716,
+            "helped_fraction": 0.0044999998062849045,
+            "harmed_fraction": 0.9955000281333923
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.09856518357992172,
+            "probe_accuracy": 0.1535000056028366,
+            "helped_fraction": 0.0017000000225380063,
+            "harmed_fraction": 0.9983000159263611
+          },
+          "occlusion": {
+            "pixel_mse": 0.09099725633859634,
+            "probe_accuracy": 0.25429999828338623,
+            "helped_fraction": 0.004000000189989805,
+            "harmed_fraction": 0.9959999918937683
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.04177628085017204,
+            "probe_accuracy": 0.35929998755455017,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05797265097498894,
+            "probe_accuracy": 0.18539999425411224,
+            "helped_fraction": 0.10580000281333923,
+            "harmed_fraction": 0.8942000269889832
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05722176656126976,
+            "probe_accuracy": 0.19670000672340393,
+            "helped_fraction": 0.04569999873638153,
+            "harmed_fraction": 0.9542999863624573
+          },
+          "occlusion": {
+            "pixel_mse": 0.05843840166926384,
+            "probe_accuracy": 0.33629998564720154,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.03649916127324104,
+            "probe_accuracy": 0.5383999943733215,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05158873274922371,
+            "probe_accuracy": 0.20819999277591705,
+            "helped_fraction": 0.17090000212192535,
+            "harmed_fraction": 0.8291000127792358
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05055204778909683,
+            "probe_accuracy": 0.2240999937057495,
+            "helped_fraction": 0.08959999680519104,
+            "harmed_fraction": 0.9103999733924866
+          },
+          "occlusion": {
+            "pixel_mse": 0.052630458027124405,
+            "probe_accuracy": 0.4618000090122223,
+            "helped_fraction": 0.003700000001117587,
+            "harmed_fraction": 0.9962999820709229
+          }
+        }
+      },
+      "Dynamic": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.08638830482959747,
+            "probe_accuracy": 0.2838999927043915,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.08953744918107986,
+            "probe_accuracy": 0.2648000121116638,
+            "helped_fraction": 0.028599999845027924,
+            "harmed_fraction": 0.9714000225067139
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.09162122011184692,
+            "probe_accuracy": 0.22709999978542328,
+            "helped_fraction": 0.014499999582767487,
+            "harmed_fraction": 0.9854999780654907
+          },
+          "occlusion": {
+            "pixel_mse": 0.08826486021280289,
+            "probe_accuracy": 0.26820001006126404,
+            "helped_fraction": 0.010099999606609344,
+            "harmed_fraction": 0.9898999929428101
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.04072476178407669,
+            "probe_accuracy": 0.4009000062942505,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.055064257234334946,
+            "probe_accuracy": 0.28299999237060547,
+            "helped_fraction": 0.14499999582767487,
+            "harmed_fraction": 0.8550000190734863
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.055136341601610184,
+            "probe_accuracy": 0.2502000033855438,
+            "helped_fraction": 0.07699999958276749,
+            "harmed_fraction": 0.9229999780654907
+          },
+          "occlusion": {
+            "pixel_mse": 0.0571972094476223,
+            "probe_accuracy": 0.3691999912261963,
+            "helped_fraction": 0.00039999998989515007,
+            "harmed_fraction": 0.9995999932289124
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.035523638129234314,
+            "probe_accuracy": 0.6420999765396118,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.048387181013822556,
+            "probe_accuracy": 0.3441999852657318,
+            "helped_fraction": 0.22380000352859497,
+            "harmed_fraction": 0.776199996471405
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.048607539385557175,
+            "probe_accuracy": 0.34060001373291016,
+            "helped_fraction": 0.12960000336170197,
+            "harmed_fraction": 0.8704000115394592
+          },
+          "occlusion": {
+            "pixel_mse": 0.05154913291335106,
+            "probe_accuracy": 0.585099995136261,
+            "helped_fraction": 0.005900000222027302,
+            "harmed_fraction": 0.9940999746322632
+          }
+        }
+      },
+      "GASS": {
+        "normal": {
+          "clean": {
+            "pixel_mse": 0.05601464956998825,
+            "probe_accuracy": 0.22609999775886536,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.05832976847887039,
+            "probe_accuracy": 0.21539999544620514,
+            "helped_fraction": 0.21170000731945038,
+            "harmed_fraction": 0.7882999777793884
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.05769473314285278,
+            "probe_accuracy": 0.21379999816417694,
+            "helped_fraction": 0.1542000025510788,
+            "harmed_fraction": 0.84579998254776
+          },
+          "occlusion": {
+            "pixel_mse": 0.058390941470861435,
+            "probe_accuracy": 0.20659999549388885,
+            "helped_fraction": 0.0997999981045723,
+            "harmed_fraction": 0.9002000093460083
+          }
+        },
+        "nudge (read + input)": {
+          "clean": {
+            "pixel_mse": 0.024488631635904312,
+            "probe_accuracy": 0.6819999814033508,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.035933639854192734,
+            "probe_accuracy": 0.6815000176429749,
+            "helped_fraction": 0.5616000294685364,
+            "harmed_fraction": 0.438400000333786
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.03690671920776367,
+            "probe_accuracy": 0.6237999796867371,
+            "helped_fraction": 0.3817000091075897,
+            "harmed_fraction": 0.6183000206947327
+          },
+          "occlusion": {
+            "pixel_mse": 0.04379848763346672,
+            "probe_accuracy": 0.6227999925613403,
+            "helped_fraction": 0.035100001841783524,
+            "harmed_fraction": 0.964900016784668
+          }
+        },
+        "nudge (50/50 blend)": {
+          "clean": {
+            "pixel_mse": 0.021015148609876633,
+            "probe_accuracy": 0.7242000102996826,
+            "helped_fraction": 0.0,
+            "harmed_fraction": 1.0
+          },
+          "gaussian": {
+            "pixel_mse": 0.03121354430913925,
+            "probe_accuracy": 0.4034999907016754,
+            "helped_fraction": 0.6995999813079834,
+            "harmed_fraction": 0.3003999888896942
+          },
+          "salt_pepper": {
+            "pixel_mse": 0.0319393016397953,
+            "probe_accuracy": 0.4993000030517578,
+            "helped_fraction": 0.5339000225067139,
+            "harmed_fraction": 0.4661000072956085
+          },
+          "occlusion": {
+            "pixel_mse": 0.0391424298286438,
+            "probe_accuracy": 0.6037999987602234,
+            "helped_fraction": 0.09139999747276306,
+            "harmed_fraction": 0.9085999727249146
+          }
+        }
+      }
+    }
+  ]
+}
